@@ -1,0 +1,4187 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Voxys Connect - Platform Billing APIs",
+    "description": "Platform API for resellers and operators: the billing catalog (plans, add-ons, credit packages) and each granted account's subscription, profile, invoices, payments and WhatsApp wallet. Money is always integer minor units of the currency (BHD, KWD, OMR and JOD have 3 decimals).",
+    "version": "1.0.0",
+    "contact": {
+      "email": "support@voxys.ai"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://connect.voxys.ai"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Billing Catalog",
+      "description": "Plans, add-ons and credit packages with their prices."
+    },
+    {
+      "name": "Billing Accounts",
+      "description": "Subscriptions, profiles, invoices and wallet top-ups of granted accounts."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "platformAppApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "The access token of a Platform App, created by the installation admin."
+      }
+    },
+    "schemas": {
+      "billing_error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Machine-readable code."
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "billing_price": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "currency_exponent": {
+            "type": "integer"
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year",
+              "one_time"
+            ]
+          },
+          "unit_amount_minor": {
+            "type": "integer",
+            "description": "Price per interval. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "myfatoorah_link_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "billing_plan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "position": {
+            "type": "integer"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/billing_price"
+            }
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "object": {
+            "type": "string",
+            "const": "plan"
+          },
+          "description_translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+          },
+          "product_kind": {
+            "type": "string",
+            "enum": [
+              "saas",
+              "self_hosted_license"
+            ]
+          },
+          "system_role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "public": {
+            "type": "boolean"
+          },
+          "default_for_signup": {
+            "type": "boolean"
+          },
+          "contact_sales": {
+            "type": "boolean"
+          },
+          "tier_rank": {
+            "type": "integer"
+          },
+          "trial_days": {
+            "type": "integer"
+          },
+          "included_ai_credits": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Monthly AI credits; null = unlimited."
+          },
+          "trial_ai_credits": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Feature flags the plan turns on."
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "description": "agents, inboxes, teams, bot_flows, contacts, pipelines, captain_documents, emails, custom_domains; null = unlimited."
+          },
+          "addon_rules": {
+            "type": "object"
+          },
+          "allowed_gateway_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "display_features": {
+            "type": "object"
+          },
+          "license_template": {
+            "type": "object"
+          }
+        }
+      },
+      "billing_addon": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "position": {
+            "type": "integer"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/billing_price"
+            }
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "object": {
+            "type": "string",
+            "const": "addon"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "feature_bundle",
+              "commerce_platform",
+              "seat"
+            ]
+          },
+          "description_translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit_increments": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "What one unit adds, e.g. {\"agents\": 5}."
+          },
+          "unit_quantity": {
+            "type": "integer"
+          },
+          "max_quantity": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "integration_app_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requires_paid_plan": {
+            "type": "boolean"
+          },
+          "parent_addon_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "billing_credit_package": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "position": {
+            "type": "integer"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/billing_price"
+            }
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "object": {
+            "type": "string",
+            "const": "credit_package"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ai_credits",
+              "whatsapp_credit"
+            ]
+          },
+          "credits": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "validity_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "allow_custom_amount": {
+            "type": "boolean"
+          },
+          "min_amount_minor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Smallest custom amount. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "max_amount_minor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Largest custom amount. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          }
+        }
+      },
+      "billing_plan_payload": {
+        "type": "object",
+        "description": "Fields of billing_plan (key only on create) plus prices.",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+          },
+          "description_translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+          },
+          "product_kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "public": {
+            "type": "boolean"
+          },
+          "default_for_signup": {
+            "type": "boolean"
+          },
+          "contact_sales": {
+            "type": "boolean"
+          },
+          "tier_rank": {
+            "type": "integer"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "trial_days": {
+            "type": "integer"
+          },
+          "included_ai_credits": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "trial_ai_credits": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limits": {
+            "type": "object"
+          },
+          "addon_rules": {
+            "type": "object"
+          },
+          "allowed_gateway_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "display_features": {
+            "type": "object"
+          },
+          "license_template": {
+            "type": "object"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "currency",
+                "interval"
+              ],
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "description": "ISO 4217: BHD SAR AED KWD QAR OMR USD GBP EUR JOD EGP."
+                },
+                "interval": {
+                  "type": "string",
+                  "enum": [
+                    "month",
+                    "year",
+                    "one_time"
+                  ],
+                  "description": "Plans: month/year. Credit packages: one_time."
+                },
+                "unit_amount_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Price; null removes it. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+                },
+                "myfatoorah_link_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "MyFatoorah product link for link-mode payments."
+                },
+                "active": {
+                  "type": "boolean",
+                  "description": "false removes the price."
+                }
+              }
+            }
+          }
+        }
+      },
+      "billing_addon_payload": {
+        "type": "object",
+        "description": "Fields of billing_addon (key only on create) plus prices.",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+          },
+          "description_translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit_increments": {
+            "type": "object"
+          },
+          "unit_quantity": {
+            "type": "integer"
+          },
+          "max_quantity": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "parent_addon_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "integration_app_id": {
+            "type": "string"
+          },
+          "requires_paid_plan": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "currency",
+                "interval"
+              ],
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "description": "ISO 4217: BHD SAR AED KWD QAR OMR USD GBP EUR JOD EGP."
+                },
+                "interval": {
+                  "type": "string",
+                  "enum": [
+                    "month",
+                    "year",
+                    "one_time"
+                  ],
+                  "description": "Plans: month/year. Credit packages: one_time."
+                },
+                "unit_amount_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Price; null removes it. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+                },
+                "myfatoorah_link_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "MyFatoorah product link for link-mode payments."
+                },
+                "active": {
+                  "type": "boolean",
+                  "description": "false removes the price."
+                }
+              }
+            }
+          }
+        }
+      },
+      "billing_credit_package_payload": {
+        "type": "object",
+        "description": "Fields of billing_credit_package (key only on create) plus prices.",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+          },
+          "credits": {
+            "type": "integer"
+          },
+          "validity_days": {
+            "type": "integer"
+          },
+          "allow_custom_amount": {
+            "type": "boolean"
+          },
+          "min_amount_minor": {
+            "type": "integer",
+            "description": "Smallest custom amount. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "max_amount_minor": {
+            "type": "integer",
+            "description": "Largest custom amount. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "status": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "currency",
+                "interval"
+              ],
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "description": "ISO 4217: BHD SAR AED KWD QAR OMR USD GBP EUR JOD EGP."
+                },
+                "interval": {
+                  "type": "string",
+                  "enum": [
+                    "month",
+                    "year",
+                    "one_time"
+                  ],
+                  "description": "Plans: month/year. Credit packages: one_time."
+                },
+                "unit_amount_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Price; null removes it. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+                },
+                "myfatoorah_link_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "MyFatoorah product link for link-mode payments."
+                },
+                "active": {
+                  "type": "boolean",
+                  "description": "false removes the price."
+                }
+              }
+            }
+          }
+        }
+      },
+      "billing_invoice": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "series": {
+            "type": "string",
+            "enum": [
+              "INV",
+              "CRN"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "open",
+              "paid",
+              "void",
+              "uncollectible",
+              "refunded",
+              "partially_refunded",
+              "disputed",
+              "charged_back"
+            ]
+          },
+          "collection_method": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "currency_exponent": {
+            "type": "integer"
+          },
+          "subtotal_minor": {
+            "type": "integer",
+            "description": "In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "tax_minor": {
+            "type": "integer",
+            "description": "In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "total_minor": {
+            "type": "integer",
+            "description": "In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "amount_paid_minor": {
+            "type": "integer",
+            "description": "In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "amount_due_minor": {
+            "type": "integer",
+            "description": "In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "amount_refunded_minor": {
+            "type": "integer",
+            "description": "In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "issued_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "due_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "voided_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "period_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "period_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "hosted_payment_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "original_invoice_uid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "description_translations": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "unit_amount_minor": {
+                  "type": "integer",
+                  "description": "Negative for a proration credit. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+                },
+                "amount_minor": {
+                  "type": "integer",
+                  "description": "In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+                },
+                "period_start": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "period_end": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "fulfilled_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "billing_account_summary": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "integer"
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "v2",
+              "legacy"
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "currency_exponent": {
+            "type": "integer"
+          },
+          "base_currency": {
+            "type": "string"
+          },
+          "subscription": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "trialing",
+                  "active",
+                  "past_due",
+                  "grace",
+                  "suspended"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "gateway",
+                  "manual",
+                  "courtesy",
+                  "trial",
+                  "license"
+                ]
+              },
+              "plan": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              "interval": {
+                "type": "string",
+                "enum": [
+                  "month",
+                  "year"
+                ]
+              },
+              "currency": {
+                "type": "string"
+              },
+              "unit_amount_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Recurring plan price (negotiated override or catalog). In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+              },
+              "collection_method": {
+                "type": "string"
+              },
+              "current_period_start": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "current_period_end": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "trial_ends_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "cancel_at_period_end": {
+                "type": "boolean"
+              },
+              "past_due_since": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "grace_ends_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "suspended_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "suspension_category": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scheduled_change": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "plan_key": {
+                    "type": "string"
+                  },
+                  "interval": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "addon_key": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "scheduled_quantity": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "unit_amount_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+                }
+              }
+            }
+          },
+          "entitlements": {
+            "type": "object",
+            "properties": {
+              "entitled": {
+                "type": "boolean"
+              },
+              "features": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "limits": {
+                "type": "object"
+              }
+            }
+          },
+          "usage": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "used": {
+                  "type": "integer"
+                },
+                "limit": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "whatsapp": {
+            "type": "object",
+            "properties": {
+              "balance": {
+                "type": "string",
+                "description": "Wallet balance, 4 decimals."
+              },
+              "currency": {
+                "type": "string"
+              }
+            }
+          },
+          "open_invoice": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "uid": {
+                "type": "string"
+              },
+              "amount_due_minor": {
+                "type": "integer",
+                "description": "In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+              },
+              "due_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          },
+          "profile": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "legal_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "country_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cr_number": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tax_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tax_id_type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "address": {
+                "type": "object"
+              },
+              "invoice_language": {
+                "type": "string"
+              },
+              "invoice_delivery": {
+                "type": "string"
+              },
+              "complete": {
+                "type": "boolean"
+              }
+            }
+          },
+          "managed_by": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/billing_invoice"
+          },
+          "invoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/billing_invoice"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "billing_assign_plan_payload": {
+        "type": "object",
+        "required": [
+          "plan_key"
+        ],
+        "properties": {
+          "plan_key": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "default": "month"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "courtesy",
+              "trial"
+            ],
+            "default": "manual",
+            "description": "manual renews with an invoice; courtesy ends at period_end; trial starts a trial until period_end."
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Defaults to one interval from now."
+          },
+          "price_override_minor": {
+            "type": "integer",
+            "description": "Negotiated recurring price. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "billing_cancel_payload": {
+        "type": "object",
+        "properties": {
+          "at_period_end": {
+            "type": "boolean",
+            "default": true
+          },
+          "reason": {
+            "type": "string"
+          },
+          "feedback": {
+            "type": "string"
+          }
+        }
+      },
+      "billing_days_payload": {
+        "type": "object",
+        "required": [
+          "days"
+        ],
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "billing_reason_payload": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "billing_profile_payload": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "legal_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "country_code": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2."
+          },
+          "cr_number": {
+            "type": "string"
+          },
+          "tax_id": {
+            "type": "string"
+          },
+          "tax_id_type": {
+            "type": "string",
+            "enum": [
+              "vat",
+              "trn",
+              "other"
+            ]
+          },
+          "address": {
+            "type": "object",
+            "description": "building, road, block, city, state, postal_code"
+          },
+          "invoice_language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ar"
+            ]
+          },
+          "invoice_delivery": {
+            "type": "string",
+            "enum": [
+              "email",
+              "none"
+            ]
+          }
+        }
+      },
+      "billing_whatsapp_topup_payload": {
+        "type": "object",
+        "required": [
+          "amount_minor"
+        ],
+        "properties": {
+          "amount_minor": {
+            "type": "integer",
+            "description": "Amount collected. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Defaults to the account billing currency."
+          },
+          "reference": {
+            "type": "string",
+            "description": "Your receipt reference, stored on the payment."
+          }
+        }
+      },
+      "billing_invoice_create_payload": {
+        "type": "object",
+        "required": [
+          "lines"
+        ],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "description",
+                "unit_amount_minor"
+              ],
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "description_translations": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "Per-locale text, e.g. `{\"ar\": \"…\"}`."
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 1
+                },
+                "unit_amount_minor": {
+                  "type": "integer",
+                  "description": "Unit price (non-negative). In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+                }
+              }
+            }
+          },
+          "currency": {
+            "type": "string",
+            "description": "Defaults to the account billing currency."
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issue": {
+            "type": "boolean",
+            "default": true
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "billing_mark_paid_payload": {
+        "type": "object",
+        "properties": {
+          "amount_minor": {
+            "type": "integer",
+            "description": "Defaults to the amount due; less records a partial payment. In integer minor units of the currency (BHD/KWD/OMR/JOD: 3 decimals, so 19.000 BHD = 19000)."
+          },
+          "reference": {
+            "type": "string"
+          },
+          "paid_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "platformAppApiKey": []
+    }
+  ],
+  "paths": {
+    "/platform/api/v1/billing/plans": {
+      "get": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-plans-index",
+        "summary": "List plans",
+        "description": "Every plan with its active prices. Filter with `?status=active|archived`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "archived"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/billing_plan"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-plans-create",
+        "summary": "Create a plan",
+        "description": "Creates a plan and its prices in one transaction. Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_plan_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/billing/plans/{id}": {
+      "get": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-plans-show",
+        "summary": "Get a plan",
+        "description": "One plan by key or id.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-plans-update",
+        "summary": "Update a plan",
+        "description": "Changes the given fields; the key never changes. Each listed price replaces the active price for its currency and interval; `unit_amount_minor: null` or `active: false` removes it. Prices not listed stay as they are. Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_plan_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-plans-update",
+        "summary": "Update a plan",
+        "description": "Changes the given fields; the key never changes. Each listed price replaces the active price for its currency and interval; `unit_amount_minor: null` or `active: false` removes it. Prices not listed stay as they are. Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_plan_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-plans-archive",
+        "summary": "Archive a plan",
+        "description": "Archives the item (status `archived`); catalog rows are never deleted because subscriptions and invoices refer to them. A plan with current subscriptions cannot be archived (422) and the restricted system plan never is (409 `SYSTEM_PLAN`). Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/billing/addons": {
+      "get": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-addons-index",
+        "summary": "List add-ons",
+        "description": "Every add-on with its active prices. Filter with `?status=active|archived`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "archived"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/billing_addon"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-addons-create",
+        "summary": "Create a add-on",
+        "description": "Creates a add-on and its prices in one transaction. Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_addon_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_addon"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/billing/addons/{id}": {
+      "get": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-addons-show",
+        "summary": "Get a add-on",
+        "description": "One add-on by key or id.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_addon"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-addons-update",
+        "summary": "Update a add-on",
+        "description": "Changes the given fields; the key never changes. Each listed price replaces the active price for its currency and interval; `unit_amount_minor: null` or `active: false` removes it. Prices not listed stay as they are. Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_addon_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_addon"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-addons-update",
+        "summary": "Update a add-on",
+        "description": "Changes the given fields; the key never changes. Each listed price replaces the active price for its currency and interval; `unit_amount_minor: null` or `active: false` removes it. Prices not listed stay as they are. Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_addon_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_addon"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-addons-archive",
+        "summary": "Archive a add-on",
+        "description": "Archives the item (status `archived`); catalog rows are never deleted because subscriptions and invoices refer to them. A plan with current subscriptions cannot be archived (422) and the restricted system plan never is (409 `SYSTEM_PLAN`). Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_addon"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/billing/credit_packages": {
+      "get": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-credit_packages-index",
+        "summary": "List credit packages",
+        "description": "Every credit package with its active prices. Filter with `?status=active|archived`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "archived"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/billing_credit_package"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-credit_packages-create",
+        "summary": "Create a credit package",
+        "description": "Creates a credit package and its prices in one transaction. Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_credit_package_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_credit_package"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/billing/credit_packages/{id}": {
+      "get": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-credit_packages-show",
+        "summary": "Get a credit package",
+        "description": "One credit package by key or id.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_credit_package"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-credit_packages-update",
+        "summary": "Update a credit package",
+        "description": "Changes the given fields; the key never changes. Each listed price replaces the active price for its currency and interval; `unit_amount_minor: null` or `active: false` removes it. Prices not listed stay as they are. Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_credit_package_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_credit_package"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-credit_packages-update",
+        "summary": "Update a credit package",
+        "description": "Changes the given fields; the key never changes. Each listed price replaces the active price for its currency and interval; `unit_amount_minor: null` or `active: false` removes it. Prices not listed stay as they are. Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_credit_package_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_credit_package"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Billing Catalog"
+        ],
+        "operationId": "platform-billing-credit_packages-archive",
+        "summary": "Archive a credit package",
+        "description": "Archives the item (status `archived`); catalog rows are never deleted because subscriptions and invoices refer to them. A plan with current subscriptions cannot be archived (422) and the restricted system plan never is (409 `SYSTEM_PLAN`). Only platform apps listed in the `BILLING_PLATFORM_ADMIN_APP_IDS` setting may write the catalog; others get 403 `CATALOG_ADMIN_REQUIRED`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The catalog key (e.g. `business`) or numeric id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_credit_package"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The app is not a catalog admin (`CATALOG_ADMIN_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing": {
+      "get": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-billing-show",
+        "summary": "Get the billing summary",
+        "description": "The account's subscription, add-on items, entitlements, usage, WhatsApp wallet, open invoice, profile and managing app. An account still on the legacy engine answers `{account_id, engine: \"legacy\"}`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing/assign_plan": {
+      "post": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-assign-plan",
+        "summary": "Assign a plan",
+        "description": "Puts the account on a plan (changing the current subscription in place). A reseller app becomes the account's billing manager (`managed_by`), which makes the tenant billing page read-only; apps in `BILLING_PLATFORM_ADMIN_APP_IDS` do not. Errors: 422 `UNKNOWN_PLAN`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_assign_plan_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing/cancel": {
+      "post": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-cancel",
+        "summary": "Cancel the subscription",
+        "description": "Cancels at the period end (default) or now with `at_period_end: false`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_cancel_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing/resume": {
+      "post": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-resume",
+        "summary": "Resume a cancellation",
+        "description": "Undoes a cancellation scheduled for the period end.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing/extend_trial": {
+      "post": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-extend-trial",
+        "summary": "Extend the trial",
+        "description": "Adds days to a running trial, or restarts an expired one. 409 `NOT_TRIALING` otherwise.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_days_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing/extend_period": {
+      "post": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-extend-period",
+        "summary": "Extend the paid period",
+        "description": "Adds days to an active, past-due or grace period. 409 `NO_PAID_PERIOD` otherwise.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_days_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing/lift_suspension": {
+      "post": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-lift-suspension",
+        "summary": "Lift a suspension",
+        "description": "Reactivates a suspended subscription (a trial whose end is still ahead goes back to trialing).",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_reason_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing/profile": {
+      "put": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-profile",
+        "summary": "Update the billing profile",
+        "description": "Creates or updates the buyer details printed on invoices. The currency cannot change once the account has invoices (409 `CURRENCY_LOCKED`).",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_profile_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing/whatsapp_topup": {
+      "post": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-whatsapp-topup",
+        "summary": "Top up the WhatsApp wallet",
+        "description": "Records money you collected as a paid `whatsapp_topup` invoice and credits the wallet (kept in BHD; other currencies convert at the latest exchange rate, 422 `PRICE_UNAVAILABLE` without one). The summary includes the `invoice`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_whatsapp_topup_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing/invoices": {
+      "get": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-invoices-index",
+        "summary": "List invoices",
+        "description": "The account's invoices, newest first, in `invoices`, with the summary. Filter with `status`; page with `page` and `per_page` (default 25, at most 100).",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-invoices-create",
+        "summary": "Create a manual invoice",
+        "description": "Raises a manual invoice (issued with the next number unless `issue: false`). Paying it fulfils nothing; the summary includes the `invoice`.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_invoice_create_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/accounts/{account_id}/billing/invoices/{id}/mark_paid": {
+      "post": {
+        "tags": [
+          "Billing Accounts"
+        ],
+        "operationId": "platform-billing-account-invoices-mark-paid",
+        "summary": "Record a payment",
+        "description": "Records money you collected against an open (or draft) invoice, like a bank transfer. A fully paid invoice is settled and fulfilled: a renewal renews, a checkout activates. The same `reference` on the same invoice is recorded once. 409 `INVOICE_NOT_PAYABLE` for an invoice that is paid, void or owes nothing.",
+        "security": [
+          {
+            "platformAppApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "description": "The account id (must be granted to your platform app).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The invoice uid (`inv_…`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional, 1-255 printable ASCII characters, scoped to your platform app and kept for 24 hours. A retry with the same key and the same request returns the first successful response with the header `Idempotent-Replayed: true` and does not run again. The same key on a different request answers 422 `IDEMPOTENCY_KEY_REUSED`; a retry while the first request still runs answers 409 `IDEMPOTENCY_KEY_IN_PROGRESS`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/billing_mark_paid_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_account_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid platform app token, or the account is not granted to the app (`NON_PERMISSIBLE_ACCOUNT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state: `INVALID_TRANSITION`, `BILLING_ENGINE_LEGACY`, `IDEMPOTENCY_KEY_IN_PROGRESS`, or an endpoint-specific code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: `INVALID_PARAMETER`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_KEY_INVALID` or a validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
