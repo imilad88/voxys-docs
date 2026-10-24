@@ -1,0 +1,5686 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Voxys Connect - Apps",
+    "description": "Apps shaped like the business: definitions, records, industry templates, the AI builder with approvals, automations, connector sync, booking and the chat side panel. Every endpoint needs the Apps platform enabled on the account; apps a member cannot read return 404.",
+    "version": "1.0.0",
+    "contact": {
+      "email": "support@voxys.ai"
+    },
+    "license": {
+      "name": "MIT License",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://connect.voxys.ai"
+    }
+  ],
+  "x-tagGroups": [
+    {
+      "name": "Apps",
+      "tags": [
+        "Apps",
+        "App Records",
+        "App Templates",
+        "App Builder & Approvals",
+        "App Automations & Actions",
+        "App Sync",
+        "App Booking",
+        "Panel & Documents"
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "name": "Apps",
+      "description": "App definitions: create, validate, publish and archive the apps an account runs."
+    },
+    {
+      "name": "App Records",
+      "description": "Records of an app module: list with filters, create, update, move through stages, link, timeline."
+    },
+    {
+      "name": "App Templates",
+      "description": "Industry template catalog, install with setup answers, and onboarding business types."
+    },
+    {
+      "name": "App Builder & Approvals",
+      "description": "AI builder chats, draft versions, diffs, approvals, activity and plan capabilities."
+    },
+    {
+      "name": "App Automations & Actions",
+      "description": "App automations, composer actions, From chat extraction, paste-to-records and aggregates."
+    },
+    {
+      "name": "App Sync",
+      "description": "Map app modules to connector models (Odoo and others) and run syncs."
+    },
+    {
+      "name": "App Booking",
+      "description": "Booking engine options and free slots used by booking fields."
+    },
+    {
+      "name": "Panel & Documents",
+      "description": "Chat side-panel lookup, panel layout, file uploads and branded document previews."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "userApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "All API requests must include the `api_access_token` header with a valid agent or administrator token."
+      }
+    },
+    "parameters": {
+      "account_id": {
+        "name": "account_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        },
+        "description": "Numeric ID of the account"
+      }
+    },
+    "responses": {
+      "unauthorized": {
+        "description": "Authentication failed, or the member lacks the permission for this action"
+      },
+      "not_found": {
+        "description": "Not found, or an app the member cannot read"
+      },
+      "unprocessable": {
+        "description": "Validation errors",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Errors"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Label": {
+        "description": "Plain string (max 120 chars) or a map of locale to text. Missing labels fall back to the humanised key.",
+        "oneOf": [
+          {
+            "type": "string",
+            "maxLength": 120
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "en": "Patients",
+              "ar": "المرضى"
+            }
+          }
+        ]
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "JSON pointer into the document or request, e.g. `/modules/1/fields/0/type` or `/data/email`."
+          },
+          "code": {
+            "type": "string",
+            "description": "Stable error code, e.g. `schema`, `duplicate_key`, `unknown_field`, `required`, `invalid_option`, `slot_unavailable`."
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Errors": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        }
+      },
+      "Field": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "long_text",
+              "number",
+              "money",
+              "date",
+              "datetime",
+              "choice",
+              "boolean",
+              "email",
+              "phone",
+              "url",
+              "file",
+              "contact",
+              "company",
+              "record_link",
+              "instalments",
+              "stage",
+              "booking",
+              "computed"
+            ]
+          },
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "description": "Choice options: strings or `{ value, label, color }`.",
+            "items": {}
+          },
+          "multiple": {
+            "type": "boolean"
+          },
+          "stages": {
+            "type": "array",
+            "description": "Stage options: strings or `{ value, label, color, terminal: won|lost }`.",
+            "items": {}
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO-4217 code for money/instalments; defaults to the account currency."
+          },
+          "link_module": {
+            "type": "string",
+            "description": "record_link: generic module of the same app."
+          },
+          "flag": {
+            "type": "string",
+            "enum": [
+              "warning",
+              "info",
+              "danger"
+            ],
+            "description": "Highlights the value in the chat panel."
+          },
+          "help": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "compute": {
+            "type": "object",
+            "description": "computed only: `{ op: count|sum|min|max|avg, via }` or `{ op, from: { module, field } }`, plus `field` for numeric ops."
+          },
+          "engine_options": {
+            "type": "object",
+            "description": "Engine-specific scalars, e.g. booking `{ service_ids: [1] }`."
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ]
+      },
+      "Module": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "icon": {
+            "type": "string",
+            "description": "Lucide icon, `i-lucide-*`."
+          },
+          "extends": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "company"
+            ],
+            "description": "Adds fields to Contacts/Companies instead of creating records."
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "booking",
+              "stages",
+              "tasks",
+              "leads",
+              "projects",
+              "project_milestones",
+              "project_tasks"
+            ],
+            "description": "Native module rendered from an engine; fields come from the engine."
+          },
+          "title_field": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            }
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key"
+        ]
+      },
+      "View": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "table",
+              "record",
+              "form",
+              "kanban",
+              "calendar",
+              "board",
+              "list",
+              "dashboard"
+            ]
+          },
+          "module": {
+            "type": "string"
+          },
+          "group_by": {
+            "type": "string"
+          },
+          "card": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "filter": {
+            "type": "object",
+            "description": "Filter DSL (see Records › List records)."
+          },
+          "sort": {
+            "description": "`field`, `-field`, `{ field, dir }` or an array of up to 3."
+          },
+          "range": {
+            "type": "string",
+            "description": "`today`, `week`, `month` or a relative token like `+30d`."
+          },
+          "by": {
+            "type": "string",
+            "description": "Calendar/board lane: field key or `provider` / `resource`."
+          },
+          "date_field": {
+            "type": "string"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "key",
+          "type"
+        ]
+      },
+      "Automation": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Always `false` on install; switched on by an administrator."
+          },
+          "on": {
+            "type": "object",
+            "properties": {
+              "trigger": {
+                "type": "string",
+                "enum": [
+                  "record_created",
+                  "field_changed",
+                  "stage_entered",
+                  "date_reached",
+                  "instalment_due",
+                  "all_linked_reached",
+                  "choice_received"
+                ]
+              },
+              "module": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
+              },
+              "from": {},
+              "to": {},
+              "offset": {
+                "type": "string",
+                "description": "Relative token, e.g. `-7d`."
+              },
+              "after": {
+                "type": "string",
+                "description": "Delay after a stage is entered, e.g. `3d`, `48h`."
+              },
+              "at": {
+                "type": "string",
+                "description": "`HH:MM` in the account timezone."
+              }
+            },
+            "required": [
+              "trigger",
+              "module"
+            ]
+          },
+          "conditions": {
+            "type": "object",
+            "description": "Filter DSL ANDed on the record."
+          },
+          "do": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "params": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "action"
+              ]
+            }
+          }
+        },
+        "required": [
+          "key",
+          "on",
+          "do"
+        ]
+      },
+      "DefinitionDocument": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "booking",
+                "stages",
+                "tasks",
+                "payments",
+                "messaging",
+                "leads",
+                "projects"
+              ]
+            }
+          },
+          "works_with": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Connector keys, e.g. `odoo`, `snapos`, `tbo_holidays`."
+          },
+          "modules": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Module"
+            }
+          },
+          "views": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/View"
+            }
+          },
+          "dashboard": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object"
+            }
+          },
+          "panel": {
+            "type": "object",
+            "properties": {
+              "kpis": {
+                "type": "array",
+                "items": {}
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "module": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "$ref": "#/components/schemas/Label"
+                    },
+                    "show": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "composer_actions": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "$ref": "#/components/schemas/Label"
+                },
+                "icon": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "module": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "records",
+                    "always"
+                  ]
+                },
+                "params": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "action"
+              ]
+            }
+          },
+          "automations": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Automation"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "description": "Branded PDF template: `{ key, label, module, kind, blocks }`."
+            }
+          },
+          "permissions": {
+            "type": "object",
+            "properties": {
+              "roles": {
+                "type": "object",
+                "properties": {
+                  "agent": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "read",
+                        "write",
+                        "delete"
+                      ]
+                    }
+                  }
+                }
+              },
+              "custom_roles": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "modules"
+        ],
+        "description": "The app definition document. Pure data, validated against a strict schema; markup, scripts and raw SQL are rejected."
+      },
+      "Definition": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "archived"
+            ]
+          },
+          "definition": {
+            "$ref": "#/components/schemas/DefinitionDocument"
+          },
+          "source_template_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_template_version": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "owner_kind": {
+            "type": "string",
+            "enum": [
+              "voxys",
+              "account",
+              "partner"
+            ]
+          },
+          "owner_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "built_with_ai": {
+            "type": "boolean"
+          },
+          "created_by_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "published_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "abilities": {
+            "type": "object",
+            "properties": {
+              "read": {
+                "type": "boolean"
+              },
+              "write": {
+                "type": "boolean"
+              },
+              "delete": {
+                "type": "boolean"
+              },
+              "manage": {
+                "type": "boolean"
+              }
+            }
+          },
+          "engine_fields": {
+            "type": "object",
+            "description": "Fields of each engine module, keyed by module key.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Field"
+              }
+            }
+          }
+        }
+      },
+      "Record": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "app_key": {
+            "type": "string"
+          },
+          "module_key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "description": "Field values keyed by field key. Money is `{ amount_minor, currency }`; dates are `YYYY-MM-DD`; files are `[{ id, filename, content_type, byte_size, url }]`."
+          },
+          "stage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "contact_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "company_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "conversation_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Conversation display ID."
+          },
+          "contact": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone_number": {
+                "type": "string"
+              },
+              "thumbnail": {
+                "type": "string"
+              }
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "module_key": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "external_refs": {
+            "type": "object",
+            "description": "Per-connector sync references, e.g. `{ odoo: { id, model, synced_at } }`."
+          },
+          "native": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Engine modules: `{ type, id }` of the underlying engine row."
+          },
+          "created_by_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "updated_by_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "RecordInput": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "description": "Field values. On update, the given keys are merged and `null` clears a field."
+              },
+              "contact_id": {
+                "type": "integer"
+              },
+              "company_id": {
+                "type": "integer"
+              },
+              "conversation_id": {
+                "type": "integer",
+                "description": "Conversation display ID."
+              }
+            }
+          }
+        },
+        "required": [
+          "record"
+        ]
+      },
+      "TimelineEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "description": "e.g. `created`, `updated`, `stage_changed`, `action`, `automation`, `booking`, `sync`."
+          },
+          "payload": {
+            "type": "object"
+          },
+          "user_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "actor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`Automation` or `Sync` for system runs."
+          },
+          "actor_kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "Template": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "works_with": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "$ref": "#/components/schemas/Label"
+                },
+                "icon": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "sector": {
+            "type": "string"
+          },
+          "business_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "e.g. `bookings`, `reply_faster`, `sell_whatsapp`, `renewals`, `follow_up_leads`."
+          },
+          "setup_questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "$ref": "#/components/schemas/Label"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "`list`, `text`, `number`, `choice`, `boolean`."
+                },
+                "row_fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "default": {}
+              }
+            }
+          },
+          "sync_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "whatsapp_templates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "language": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "installed": {
+            "type": "boolean"
+          },
+          "installed_version": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "Version": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "app_key": {
+            "type": "string"
+          },
+          "app_name": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "definition_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Null for an app that was never published."
+          },
+          "version": {
+            "type": "integer"
+          },
+          "base_version": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending_approval",
+              "approved",
+              "rejected",
+              "published"
+            ]
+          },
+          "author_kind": {
+            "type": "string",
+            "enum": [
+              "user",
+              "ai",
+              "template",
+              "marketplace"
+            ]
+          },
+          "author": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewed_by": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "reviewed_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "review_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submitted_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "published_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "definition": {
+            "description": "Included on single-version responses.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DefinitionDocument"
+              }
+            ]
+          }
+        }
+      },
+      "BuilderSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "app_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "`idle`, `thinking` or `building`. Poll until it is `idle` again."
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "plan": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Proposed modules and fields, ready to build."
+          },
+          "questions_asked": {
+            "type": "integer"
+          },
+          "questions_remaining": {
+            "type": "integer"
+          },
+          "progress": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "usage": {
+            "type": "object"
+          },
+          "version": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The draft version the builder wrote: `{ id, app_key, version, status, definition }`."
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "SyncMapping": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "app_key": {
+            "type": "string"
+          },
+          "module_key": {
+            "type": "string"
+          },
+          "connector": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "mapping": {
+            "type": "object",
+            "properties": {
+              "remote_model": {
+                "type": "string",
+                "example": "crm.lead"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "push",
+                  "pull",
+                  "both"
+                ]
+              },
+              "conflict": {
+                "type": "string",
+                "description": "`last_write_wins` or `remote_wins`."
+              },
+              "schedule_minutes": {
+                "type": "integer"
+              },
+              "group_by_remote_field": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "field_map": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "local_field": {
+                      "type": "string"
+                    },
+                    "remote_field": {
+                      "type": "string"
+                    },
+                    "transform": {
+                      "type": "string"
+                    },
+                    "conflict": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "last_pulled_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "last_pushed_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "last_run_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "last_errors": {
+            "type": "array",
+            "items": {}
+          },
+          "last_stats": {
+            "type": "object",
+            "properties": {
+              "pulled": {
+                "type": "integer"
+              },
+              "pushed": {
+                "type": "integer"
+              },
+              "skipped": {
+                "type": "integer"
+              },
+              "conflicts": {
+                "type": "integer"
+              },
+              "errors": {
+                "type": "integer"
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "userApiKey": []
+    }
+  ],
+  "paths": {
+    "/api/v1/accounts/{account_id}/apps/definitions": {
+      "get": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "listAppDefinitions",
+        "summary": "List apps",
+        "description": "Apps the current member can see. Administrators (and the `apps_manage` custom-role permission) see drafts and archived apps too; everyone else sees published apps they can read.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Definition"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "createAppDefinition",
+        "summary": "Create an app",
+        "description": "Create an app from a definition document. Administrators or `apps_manage` only. Validation errors return 422 with JSON-pointer paths and stable codes.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Definition"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "definition": {
+                    "$ref": "#/components/schemas/DefinitionDocument"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published"
+                    ]
+                  }
+                },
+                "required": [
+                  "definition"
+                ]
+              },
+              "example": {
+                "definition": {
+                  "key": "dental_clinic",
+                  "name": {
+                    "en": "Dental Clinic",
+                    "ar": "عيادة الأسنان"
+                  },
+                  "icon": "i-lucide-smile",
+                  "requires": [
+                    "booking",
+                    "tasks"
+                  ],
+                  "modules": [
+                    {
+                      "key": "patients",
+                      "extends": "contact",
+                      "fields": [
+                        {
+                          "key": "file_no",
+                          "type": "text"
+                        },
+                        {
+                          "key": "recall_due",
+                          "type": "date"
+                        }
+                      ]
+                    },
+                    {
+                      "key": "treatment_plans",
+                      "title_field": "treatment",
+                      "fields": [
+                        {
+                          "key": "patient",
+                          "type": "contact",
+                          "required": true
+                        },
+                        {
+                          "key": "treatment",
+                          "type": "choice",
+                          "options": [
+                            "Root canal",
+                            "Braces",
+                            "Implant"
+                          ]
+                        },
+                        {
+                          "key": "value",
+                          "type": "money"
+                        },
+                        {
+                          "key": "stage",
+                          "type": "stage",
+                          "stages": [
+                            "Proposed",
+                            "Accepted",
+                            "In progress",
+                            "Done"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "key": "appointments",
+                      "engine": "booking"
+                    }
+                  ],
+                  "views": [
+                    {
+                      "key": "plans",
+                      "type": "kanban",
+                      "module": "treatment_plans",
+                      "group_by": "stage",
+                      "card": [
+                        "patient",
+                        "treatment",
+                        "value"
+                      ]
+                    }
+                  ]
+                },
+                "status": "draft"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/definitions/validate": {
+      "post": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "validateAppDefinition",
+        "summary": "Validate a definition",
+        "description": "Check a definition document without saving it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "valid": {
+                      "type": "boolean"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "definition": {
+                    "$ref": "#/components/schemas/DefinitionDocument"
+                  }
+                },
+                "required": [
+                  "definition"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/definitions/{key}": {
+      "get": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "getAppDefinition",
+        "summary": "Get an app",
+        "description": "One app with its definition, the member's abilities and the fields of its engine modules.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Definition"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "updateAppDefinition",
+        "summary": "Update an app",
+        "description": "Replace the definition document directly (the document `key` must match). Bumps `version`. For reviewed changes, use draft versions instead.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Definition"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "definition": {
+                    "$ref": "#/components/schemas/DefinitionDocument"
+                  }
+                },
+                "required": [
+                  "definition"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "deleteAppDefinition",
+        "summary": "Delete an app",
+        "description": "Only draft or archived apps can be deleted. Deletes the app's records, links and timeline events.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/definitions/{key}/publish": {
+      "post": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "publishAppDefinition",
+        "summary": "Publish an app",
+        "description": "Make the app visible in the menu, chat panel and API for members who can read it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Definition"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/definitions/{key}/archive": {
+      "post": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "archiveAppDefinition",
+        "summary": "Archive an app",
+        "description": "Hide the app from members. Data is kept.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Definition"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/modules/{module_key}/records": {
+      "get": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "listAppRecords",
+        "summary": "List records",
+        "description": "List records of a module. Works the same for generic modules, modules that extend Contacts/Companies, and engine modules.\n\n**Filter DSL** (`filter`, a JSON object; all keys are ANDed): a bare value means `eq`; an object maps operators to operands. Operators: `eq neq in contains gt gte lt lte between present blank` (allowed per field type). Dates accept relative tokens (`today`, `+30d`, `-7d`, `+1m`) resolved in the account timezone. Money operands are in minor units.\n\n```json\n{ \"recall_due\": { \"lte\": \"+30d\" }, \"stage\": { \"in\": [\"Proposed\", \"Accepted\"] }, \"treatment\": \"Braces\" }\n```\n\n`view` applies that view's filter and sort; `filter` is ANDed on top. Pagination is cursor-based: pass `meta.next_cursor` back as `cursor`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter DSL as a JSON string (or nested params)."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "`field`, `-field`, `{\"field\":\"x\",\"dir\":\"desc\"}` or an array of up to 3."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque cursor from `meta.next_cursor`."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "description": "1 to 200, default 50."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search the record title (or contact/company name for extends modules)."
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "View key whose filter and sort apply."
+          },
+          {
+            "name": "contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Only records of this contact."
+          },
+          {
+            "name": "conversation_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Only records linked to this conversation (display ID)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Record"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "next_cursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "count": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "createAppRecord",
+        "summary": "Create a record",
+        "description": "Create a record. For extends modules, `contact_id` (or `company_id`) is required and the values are written to that contact. A booking field may be given as a request `{ service_id, starts_at, provider_id?, resource_id?, waitlist? }`; it is booked only into a real free slot, otherwise 422 `slot_unavailable` and nothing is saved.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordInput"
+              },
+              "example": {
+                "record": {
+                  "data": {
+                    "patient": 512,
+                    "treatment": "Braces",
+                    "value": {
+                      "amount": 450,
+                      "currency": "BHD"
+                    },
+                    "stage": "Proposed"
+                  },
+                  "conversation_id": 1840
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/modules/{module_key}/records/bulk": {
+      "patch": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "bulkUpdateAppRecords",
+        "summary": "Bulk update records",
+        "description": "Apply the same partial `data` to up to 200 records.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updated": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "data": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "ids",
+                  "data"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/modules/{module_key}/records/{id}": {
+      "get": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "getAppRecord",
+        "summary": "Get a record",
+        "description": "One record with its linked records expanded.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "updateAppRecord",
+        "summary": "Update a record",
+        "description": "Merge the given field values; `null` clears a field.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "deleteAppRecord",
+        "summary": "Delete a record",
+        "description": "Delete a record. For extends modules this removes the app's values from the contact or company.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/modules/{module_key}/records/{id}/move": {
+      "patch": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "moveAppRecord",
+        "summary": "Move a record",
+        "description": "Move a record to another stage (value of the module's first stage field) and/or position, as on a kanban board.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stage": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/modules/{module_key}/records/{id}/link": {
+      "post": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "linkAppRecord",
+        "summary": "Link records",
+        "description": "Add a record to a record-link field.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "field_key": {
+                    "type": "string"
+                  },
+                  "to_record_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "field_key",
+                  "to_record_id"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "unlinkAppRecord",
+        "summary": "Unlink records",
+        "description": "Remove a record from a record-link field.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "field_key": {
+                    "type": "string"
+                  },
+                  "to_record_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "field_key",
+                  "to_record_id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/modules/{module_key}/records/{id}/timeline": {
+      "get": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "getAppRecordTimeline",
+        "summary": "Record timeline",
+        "description": "Changes, stage moves, actions, automation runs, bookings and sync results on a record, newest first.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          },
+          {
+            "name": "before_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page backwards from this event ID."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TimelineEvent"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "next_before_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/timeline": {
+      "get": {
+        "tags": [
+          "App Records"
+        ],
+        "operationId": "getAppContactTimeline",
+        "summary": "Contact timeline in an app",
+        "description": "Every timeline event of the app for one contact, newest first.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "contact_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Contact ID."
+          },
+          {
+            "name": "before_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": ""
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TimelineEvent"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "next_before_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/templates": {
+      "get": {
+        "tags": [
+          "App Templates"
+        ],
+        "operationId": "listAppTemplates",
+        "summary": "List templates",
+        "description": "Industry templates that can be installed: Bookings, Dental Clinic, Gym & Studio, Academy, Laundry, Car Rental, Property, Insurance Broker, Travel Agency, Sales and Projects. Each entry includes its setup questions with defaults, the WhatsApp templates it pre-writes, and whether it is already installed. Administrators or `apps_manage` only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Template"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/templates/{key}/install": {
+      "post": {
+        "tags": [
+          "App Templates"
+        ],
+        "operationId": "installAppTemplate",
+        "summary": "Install a template",
+        "description": "Install a template with the owner's answers to its setup questions (unanswered questions use their defaults). Answers become choice options, booking services, providers, resources and settings. Automations are installed switched off. Returns the installed app.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Template key, e.g. `gym_studio`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Definition"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "answers": {
+                    "type": "object",
+                    "description": "Setup answers keyed by question key. List questions take an array of row objects or plain names."
+                  }
+                }
+              },
+              "example": {
+                "answers": {
+                  "plans": [
+                    "Monthly",
+                    "Annual"
+                  ],
+                  "classes": [
+                    {
+                      "name": "Yoga",
+                      "duration_minutes": 60,
+                      "capacity": 15
+                    }
+                  ],
+                  "packs": [
+                    "10 classes"
+                  ],
+                  "trainers": [
+                    {
+                      "name": "Sara"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/business_types": {
+      "get": {
+        "tags": [
+          "App Templates"
+        ],
+        "operationId": "listBusinessTypes",
+        "summary": "List business types",
+        "description": "Sectors and business types shown at onboarding, each with the template recommended for it. `template: null` means \"not listed, describe it\" and leads to the AI builder.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "$ref": "#/components/schemas/Label"
+                      },
+                      "icon": {
+                        "type": "string"
+                      },
+                      "types": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "$ref": "#/components/schemas/Label"
+                            },
+                            "icon": {
+                              "type": "string"
+                            },
+                            "template": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "key": "healthcare",
+                    "label": {
+                      "en": "Health & medical",
+                      "ar": "الصحة والطب"
+                    },
+                    "icon": "i-lucide-heart-pulse",
+                    "types": [
+                      {
+                        "key": "dental_clinic",
+                        "label": {
+                          "en": "Dental clinic"
+                        },
+                        "template": "dental_clinic",
+                        "icon": "i-lucide-smile"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/builder/sessions": {
+      "get": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "listBuilderSessions",
+        "summary": "List builder chats",
+        "description": "The current member's last 20 AI builder chats. Builders only: administrators, `apps_manage` or `apps_edit`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BuilderSession"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "createBuilderSession",
+        "summary": "Start a builder chat",
+        "description": "Describe the business in a sentence. The builder asks up to 3 questions, proposes a plan, then builds a draft. Pass `app_key` to change an existing app instead. The turn runs in the background: poll the session until `status` is `idle`. Uses AI credits; 422 `ai_builder_unavailable` when the plan does not include the builder.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "app_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "description"
+                ]
+              },
+              "example": {
+                "description": "We are a dental clinic with 3 chairs. Patients book cleanings and braces on WhatsApp and pay treatment plans in instalments."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/builder/sessions/{id}": {
+      "get": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "getBuilderSession",
+        "summary": "Get a builder chat",
+        "description": "Poll this until `status` is `idle`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/builder/sessions/{id}/messages": {
+      "post": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "sendBuilderMessage",
+        "summary": "Reply in a builder chat",
+        "description": "Answer the builder's questions or ask for changes. 422 `busy` while the builder is still working.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "maxLength": 4000
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/builder/sessions/{id}/build": {
+      "post": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "buildFromPlan",
+        "summary": "Build the draft",
+        "description": "Turn the agreed plan into a validated draft version (`author_kind: ai`). The builder never publishes; submit or publish the draft through Versions.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuilderSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/versions": {
+      "get": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "listAppVersions",
+        "summary": "List versions",
+        "description": "Draft and past versions. Builders see only their own; approvers see all.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": ""
+          },
+          {
+            "name": "status[]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Filter by status."
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Only the open (draft, pending, approved or rejected) version."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Version"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "createAppVersion",
+        "summary": "Start a draft",
+        "description": "Create a draft. Without `definition`, the draft starts as a copy of the live app. If the member already has an open draft of that app it is updated and returned (200). One open version per app: 422 `draft_exists` otherwise.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing draft updated"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "app_key": {
+                    "type": "string"
+                  },
+                  "definition": {
+                    "$ref": "#/components/schemas/DefinitionDocument"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "author_kind": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "ai"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/versions/{id}": {
+      "get": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "getAppVersion",
+        "summary": "Get a version",
+        "description": "One version with its definition.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "updateAppVersion",
+        "summary": "Edit a draft",
+        "description": "Save the draft (it may be invalid while being edited). Editing a pending or rejected version returns it to draft.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "definition": {
+                    "$ref": "#/components/schemas/DefinitionDocument"
+                  },
+                  "summary": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "deleteAppVersion",
+        "summary": "Discard a draft",
+        "description": "Discard an open version.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/versions/{id}/diff": {
+      "get": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "diffAppVersion",
+        "summary": "Compare with live",
+        "description": "What the draft adds, removes and changes compared with the live app (modules, fields, views, panel, dashboard, automations, documents, composer actions), plus the errors that would block publishing.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "diff": {
+                      "type": "object"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ValidationError"
+                      }
+                    },
+                    "live_version": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "stale": {
+                      "type": "boolean",
+                      "description": "True when the live app changed after the draft was started."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/versions/{id}/submit": {
+      "post": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "submitAppVersion",
+        "summary": "Submit for approval",
+        "description": "Send the draft to approvers (administrators and `apps_manage`), who get a notification. 422 with the publish errors if it cannot go live.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "summary": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/versions/{id}/approve": {
+      "post": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "approveAppVersion",
+        "summary": "Approve",
+        "description": "Approve and publish (default). `publish: false` only marks it approved. Approvers only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  },
+                  "publish": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/versions/{id}/reject": {
+      "post": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "rejectAppVersion",
+        "summary": "Reject",
+        "description": "Reject with a note for the author. Approvers only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "note"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/versions/{id}/publish": {
+      "post": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "publishAppVersion",
+        "summary": "Publish a version",
+        "description": "Publish directly (approvers). Removed modules and fields are hidden, never deleted; field type changes are limited to safe ones (e.g. text → long text). Error codes include `incompatible_type_change`, `light_editor` (plan allows label/option edits only) and `app_limit`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/activity": {
+      "get": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "getAppsActivity",
+        "summary": "Apps activity",
+        "description": "Recent created, submitted, approved, rejected and published events across the account's apps.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "integer"
+                          },
+                          "version_id": {
+                            "type": "integer"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "app_key": {
+                            "type": "string"
+                          },
+                          "app_name": {
+                            "$ref": "#/components/schemas/Label"
+                          },
+                          "author_kind": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "user": {
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/capabilities": {
+      "get": {
+        "tags": [
+          "App Builder & Approvals"
+        ],
+        "operationId": "getAppsCapabilities",
+        "summary": "Plan capabilities",
+        "description": "What the account's plan allows (full or light editor, AI builder, number of extra apps) and what the current member can do.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "editor": {
+                      "type": "string",
+                      "enum": [
+                        "full",
+                        "light"
+                      ]
+                    },
+                    "ai_builder": {
+                      "type": "boolean"
+                    },
+                    "extra_apps": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Null means unlimited."
+                    },
+                    "can_build": {
+                      "type": "boolean"
+                    },
+                    "can_approve": {
+                      "type": "boolean"
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "Approvers only."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/automations": {
+      "get": {
+        "tags": [
+          "App Automations & Actions"
+        ],
+        "operationId": "listAppAutomations",
+        "summary": "List automations",
+        "description": "The app's automations with their trigger, steps, on/off state, recent runs and failure counts. Administrators or `apps_manage` only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "$ref": "#/components/schemas/Label"
+                          },
+                          "active": {
+                            "type": "boolean"
+                          },
+                          "on": {
+                            "type": "object"
+                          },
+                          "do": {
+                            "type": "array",
+                            "items": {}
+                          },
+                          "conditions": {
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "timed": {
+                            "type": "boolean"
+                          },
+                          "last_runs": {
+                            "type": "array",
+                            "items": {}
+                          },
+                          "failures": {
+                            "type": "integer"
+                          },
+                          "runs": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/automations/{key}": {
+      "patch": {
+        "tags": [
+          "App Automations & Actions"
+        ],
+        "operationId": "updateAppAutomation",
+        "summary": "Switch or retime an automation",
+        "description": "Turn an automation on or off, or change its timing (`offset`, `after`, `at`). Writes the definition and bumps the version. Time-based automations run every 15 minutes with a 2-day lookback, so switching one on never replays older events.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Automation key."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "on": {
+                    "type": "object",
+                    "properties": {
+                      "offset": {
+                        "type": "string"
+                      },
+                      "after": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "active": true,
+                "on": {
+                  "after": "3d"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/actions/{action_key}": {
+      "post": {
+        "tags": [
+          "App Automations & Actions"
+        ],
+        "operationId": "runComposerAction",
+        "summary": "Run a composer action",
+        "description": "Run one of the app's composer actions (for example \"Send payment link\" or \"Send comparison\") from a conversation. Needs write access to the app and access to the conversation. 422 `unknown_action` if the key is not declared, `not_available` if it has no implementation.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "action_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Composer action key from the definition."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "error"
+                      ]
+                    },
+                    "result": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "conversation_id": {
+                    "type": "integer",
+                    "description": "Conversation display ID."
+                  },
+                  "record_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "conversation_id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/modules/{module_key}/from_chat": {
+      "post": {
+        "tags": [
+          "App Automations & Actions"
+        ],
+        "operationId": "recordFromChat",
+        "summary": "Draft a record from a chat",
+        "description": "Read the conversation and fill a draft record for the module with AI. Nothing is saved: the agent reviews the draft and creates the record through the records API. Works on generic modules whose panel section offers `from_chat`. Uses AI credits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object"
+                    },
+                    "confidence": {
+                      "type": "object"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "destination": "Istanbul",
+                    "check_in": "2026-11-12",
+                    "nights": 4,
+                    "adults": 2,
+                    "budget": {
+                      "amount_minor": 600000,
+                      "currency": "BHD"
+                    }
+                  },
+                  "confidence": {
+                    "destination": 0.95,
+                    "budget": 0.6
+                  },
+                  "warnings": []
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "conversation_id": {
+                    "type": "integer",
+                    "description": "Conversation display ID."
+                  }
+                },
+                "required": [
+                  "conversation_id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/modules/{module_key}/parse": {
+      "post": {
+        "tags": [
+          "App Automations & Actions"
+        ],
+        "operationId": "parseToRecords",
+        "summary": "Paste to records",
+        "description": "Split pasted text (for example a supplier's offer) into draft records. Never saves.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "drafts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "data": {
+                            "type": "object"
+                          },
+                          "source": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "adapter": {
+                    "type": "string",
+                    "description": "Parser, default `lines`; the AI parser when enabled."
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/{app_key}/modules/{module_key}/aggregate": {
+      "get": {
+        "tags": [
+          "App Automations & Actions"
+        ],
+        "operationId": "aggregateAppRecords",
+        "summary": "Aggregate records",
+        "description": "Count, sum, average, min or max over a module, optionally grouped. Used by app dashboards and KPI tiles. Money is in minor units; at most 100 groups.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "app_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "module_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Module key within the app, e.g. `treatment_plans`."
+          },
+          {
+            "name": "op",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "count",
+                "sum",
+                "avg",
+                "min",
+                "max"
+              ]
+            },
+            "description": "`count` (default), `sum`, `avg`, `min`, `max`."
+          },
+          {
+            "name": "field",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Number or money field; required unless `op=count`."
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Field or system field to group by."
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ]
+            },
+            "description": "`day`, `week` or `month` when grouping by a date."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter DSL as JSON."
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": ""
+          },
+          {
+            "name": "contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {},
+                          "value": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "currency": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/definitions/{key}/sync_mappings": {
+      "get": {
+        "tags": [
+          "App Sync"
+        ],
+        "operationId": "listSyncMappings",
+        "summary": "List sync mappings",
+        "description": "Connector mappings of the app's modules. Administrators only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SyncMapping"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "App Sync"
+        ],
+        "operationId": "createSyncMapping",
+        "summary": "Create a sync mapping",
+        "description": "Map a generic module to a connector model. Error codes: `unknown_module`, `unsupported_module`, `unknown_connector`, `not_connected`, `invalid_mapping`, `unknown_field`, `incompatible_type`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncMapping"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sync_mapping": {
+                    "type": "object",
+                    "properties": {
+                      "module_key": {
+                        "type": "string"
+                      },
+                      "connector": {
+                        "type": "string"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "mapping": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "sync_mapping"
+                ]
+              },
+              "example": {
+                "sync_mapping": {
+                  "module_key": "quotes",
+                  "connector": "odoo",
+                  "enabled": true,
+                  "mapping": {
+                    "remote_model": "sale.order",
+                    "direction": "both",
+                    "conflict": "remote_wins",
+                    "schedule_minutes": 10,
+                    "field_map": [
+                      {
+                        "local_field": "premium",
+                        "remote_field": "amount_total"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/definitions/{key}/sync_mappings/{id}": {
+      "patch": {
+        "tags": [
+          "App Sync"
+        ],
+        "operationId": "updateSyncMapping",
+        "summary": "Update a sync mapping",
+        "description": "Change a mapping.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncMapping"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sync_mapping": {
+                    "type": "object",
+                    "properties": {
+                      "module_key": {
+                        "type": "string"
+                      },
+                      "connector": {
+                        "type": "string"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "mapping": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "sync_mapping"
+                ]
+              },
+              "example": {
+                "sync_mapping": {
+                  "module_key": "quotes",
+                  "connector": "odoo",
+                  "enabled": true,
+                  "mapping": {
+                    "remote_model": "sale.order",
+                    "direction": "both",
+                    "conflict": "remote_wins",
+                    "schedule_minutes": 10,
+                    "field_map": [
+                      {
+                        "local_field": "premium",
+                        "remote_field": "amount_total"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "App Sync"
+        ],
+        "operationId": "deleteSyncMapping",
+        "summary": "Delete a sync mapping",
+        "description": "Stop syncing this module.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/definitions/{key}/sync_mappings/{id}/run": {
+      "post": {
+        "tags": [
+          "App Sync"
+        ],
+        "operationId": "runSyncMapping",
+        "summary": "Run a sync now",
+        "description": "Queue a sync run in the background.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "App key, e.g. `dental_clinic`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numeric ID of the resource"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/sync_connectors": {
+      "get": {
+        "tags": [
+          "App Sync"
+        ],
+        "operationId": "listSyncConnectors",
+        "summary": "List connectors",
+        "description": "Connected systems that can sync with apps, with their webhook URL.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "hook_id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "capabilities": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "webhook_url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/sync_connectors/{id}/models": {
+      "get": {
+        "tags": [
+          "App Sync"
+        ],
+        "operationId": "listConnectorModels",
+        "summary": "List remote models",
+        "description": "Models of the connected system (at most 200).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Connector key, e.g. `odoo`."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search text."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/sync_connectors/{id}/fields": {
+      "get": {
+        "tags": [
+          "App Sync"
+        ],
+        "operationId": "listConnectorFields",
+        "summary": "List remote fields",
+        "description": "Fields of a remote model, typed like app fields.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Connector key, e.g. `odoo`."
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Remote model, e.g. `crm.lead`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/sync_connectors/{id}/rotate_webhook": {
+      "post": {
+        "tags": [
+          "App Sync"
+        ],
+        "operationId": "rotateConnectorWebhook",
+        "summary": "Rotate the webhook URL",
+        "description": "Issue a new inbound webhook URL for the connector; the old one stops working.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Connector key, e.g. `odoo`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/booking/options": {
+      "get": {
+        "tags": [
+          "App Booking"
+        ],
+        "operationId": "getBookingOptions",
+        "summary": "Booking options",
+        "description": "Services, providers and resources (chairs, rooms, cars, studios) available to booking fields.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "duration_minutes": {
+                            "type": "integer"
+                          },
+                          "color": {
+                            "type": "string"
+                          },
+                          "capacity": {
+                            "type": "integer"
+                          },
+                          "waitlist_enabled": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "providers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "color": {
+                            "type": "string"
+                          },
+                          "service_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "resources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "color": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/booking/availability": {
+      "get": {
+        "tags": [
+          "App Booking"
+        ],
+        "operationId": "getBookingAvailability",
+        "summary": "Free slots",
+        "description": "Free slots for a service on a date, with seats left for group classes. Full slots are listed only when the service has a waitlist.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "service_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": ""
+          },
+          {
+            "name": "provider_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": ""
+          },
+          {
+            "name": "resource_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": ""
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "`YYYY-MM-DD`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "time": {
+                            "type": "string",
+                            "example": "10:30"
+                          },
+                          "starts_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "seats_left": {
+                            "type": "integer"
+                          },
+                          "waitlist": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/lookup": {
+      "get": {
+        "tags": [
+          "Panel & Documents"
+        ],
+        "operationId": "lookupContactRecords",
+        "summary": "Records for a chat",
+        "description": "Everything the chat side panel shows for a contact: records of every published app the member can read, grouped by module (at most 20 per module). Pass `contact_id` or `conversation_id`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": ""
+          },
+          {
+            "name": "conversation_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Conversation display ID; its contact is used."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "app_key": {
+                            "type": "string"
+                          },
+                          "module_key": {
+                            "type": "string"
+                          },
+                          "records": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/components/schemas/Record"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/apps/direct_uploads": {
+      "post": {
+        "tags": [
+          "Panel & Documents"
+        ],
+        "operationId": "createAppDirectUpload",
+        "summary": "Upload a file",
+        "description": "Direct upload for file fields (max 25 MB). Send the returned `signed_id` in the file field's value when creating or updating a record.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "signed_id": {
+                      "type": "string"
+                    },
+                    "direct_upload": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "headers": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "blob": {
+                    "type": "object",
+                    "properties": {
+                      "filename": {
+                        "type": "string"
+                      },
+                      "byte_size": {
+                        "type": "integer"
+                      },
+                      "checksum": {
+                        "type": "string"
+                      },
+                      "content_type": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/panel_layout": {
+      "get": {
+        "tags": [
+          "Panel & Documents"
+        ],
+        "operationId": "getPanelLayout",
+        "summary": "Get the panel layout",
+        "description": "Which chat side-panel sections show, in what order, for which roles and inboxes.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "description": "Built-in section key or `app:<app_key>`."
+                          },
+                          "visible": {
+                            "type": "boolean"
+                          },
+                          "roles": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "`administrator`, `agent` or `custom_role:<id>`; empty = everyone."
+                          },
+                          "inbox_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            },
+                            "description": "Empty = every inbox."
+                          }
+                        }
+                      }
+                    },
+                    "updated_at": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Panel & Documents"
+        ],
+        "operationId": "updatePanelLayout",
+        "summary": "Set the panel layout",
+        "description": "Administrators only. An empty list resets to the default order. Agents can still collapse sections but not reorder them.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sections": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "description": "Built-in section key or `app:<app_key>`."
+                        },
+                        "visible": {
+                          "type": "boolean"
+                        },
+                        "roles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "`administrator`, `agent` or `custom_role:<id>`; empty = everyone."
+                        },
+                        "inbox_ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          },
+                          "description": "Empty = every inbox."
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "sections"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "description": "Built-in section key or `app:<app_key>`."
+                          },
+                          "visible": {
+                            "type": "boolean"
+                          },
+                          "roles": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "`administrator`, `agent` or `custom_role:<id>`; empty = everyone."
+                          },
+                          "inbox_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            },
+                            "description": "Empty = every inbox."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/documents/preview": {
+      "post": {
+        "tags": [
+          "Panel & Documents"
+        ],
+        "operationId": "previewDocument",
+        "summary": "Preview a branded PDF",
+        "description": "Render a document template with sample data as a PDF, using the account's business identity (logo, colour, name) in the header. Arabic and mixed text are shaped correctly. Administrators only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "document": {
+                    "type": "object",
+                    "description": "Document template: `{ key, label, module, kind, blocks }`."
+                  },
+                  "data": {
+                    "type": "object",
+                    "description": "Sample field values."
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "ar"
+                    ]
+                  }
+                },
+                "required": [
+                  "document"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "description": "Apps are not enabled for this account"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        }
+      }
+    }
+  }
+}

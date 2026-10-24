@@ -200,6 +200,24 @@
               "FHIR Healthcare"
             ],
             "openapi": "/api-reference/voxys_fhir_swagger.json"
+          },
+          {
+            "group": "Apps",
+            "description": "Apps platform: definitions, records, templates, AI builder, automations, sync",
+            "pages": [
+              "api-reference/apps-guide"
+            ],
+            "includeTags": [
+              "Apps",
+              "App Records",
+              "App Templates",
+              "App Builder & Approvals",
+              "App Automations & Actions",
+              "App Sync",
+              "App Booking",
+              "Panel & Documents"
+            ],
+            "openapi": "/api-reference/voxys_apps_swagger.json"
           }
         ]
       }
