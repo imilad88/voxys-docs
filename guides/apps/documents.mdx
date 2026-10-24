@@ -1,0 +1,44 @@
+---
+title: Documents (branded PDFs)
+description: Send quotes, comparisons, receipts and confirmations as PDFs with your logo, in Arabic and English.
+sidebarTitle: Documents
+---
+
+Apps can create PDFs from a record, such as a quote, an insurer comparison, a receipt, a booking confirmation, a statement or a policy schedule. They use your business identity in the header and handle Arabic and mixed Arabic/English text correctly.
+
+<Frame caption="TODO: screenshot of an English quote and an Arabic receipt PDF side by side">
+  <div>Screenshot placeholder: Branded PDF examples</div>
+</Frame>
+
+## Your business identity
+
+The header uses your logo, colour, business name and address. You set these in the **Your business** step of [onboarding](/guides/apps/onboarding). An administrator can update them later. If you have no logo, Voxys makes a monogram in your colour.
+
+The footer shows your contact details and a small "Powered by Voxys" line. White-label plans can remove it.
+
+## Send a PDF
+
+- **From a conversation**: click the app's action (for example **Send PDF** or **Send comparison**) next to the reply box. The PDF goes to the customer on WhatsApp or email.
+- **From an automation**: an automation step **Send PDF** sends it at the right moment, for example when all quotes are ready.
+- Each sent document is recorded on the record's **Timeline**.
+
+Outside WhatsApp's 24-hour window, the PDF goes out with an approved template that has a document header.
+
+## Design a document
+
+<Steps>
+  <Step title="Open the editor">
+    In **Apps**, open the app in the editor and go to its documents.
+  </Step>
+  <Step title="Add blocks">
+    Build the page from blocks: **Header**, text, fields, **Table** (linked records such as quote lines), totals, notes and a signature or stamp.
+  </Step>
+  <Step title="Comparisons">
+    For a comparison, list the linked options side by side and use **Highlight best by** to mark the lowest price.
+  </Step>
+  <Step title="Preview">
+    Preview the PDF with sample data in English or Arabic, then publish the app version.
+  </Step>
+</Steps>
+
+<Note>A PDF already on a record, such as a quote synced from Odoo, can be sent as is instead of creating a new one.</Note>

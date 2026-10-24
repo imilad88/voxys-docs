@@ -1,0 +1,56 @@
+---
+title: Automations and actions
+description: Let your app send reminders, create tasks and move records on its own, and switch each automation on when you are ready.
+sidebarTitle: Automations and actions
+---
+
+Automations do routine work for you, for example a nudge 3 days after a treatment plan is proposed, a recall 6 months after a visit, or renewal reminders 60, 30 and 7 days before a policy ends.
+
+<Warning>Every automation is installed **switched off**. Nothing is sent to customers until you turn it on.</Warning>
+
+## Turn an automation on
+
+<Steps>
+  <Step title="Open the app's settings">
+    Open the app from the main menu and go to the **Settings** tab, then **Automations**.
+  </Step>
+  <Step title="Read what it does">
+    Each automation shows when it runs (for example *When Treatment plans enters Proposed*) and what it does (for example *Send template*, *Create task*).
+  </Step>
+  <Step title="Adjust the timing">
+    Change **Offset** (for example `-30d` for 30 days before a date), **Wait** (for example `2d` after a stage is entered) or **Time of day** (for example `09:00`). Click **Save timing**.
+  </Step>
+  <Step title="Switch it on">
+    Turn the switch on. Time-based automations check every 15 minutes and do not replay old events from before you switched them on.
+  </Step>
+</Steps>
+
+<Frame caption="TODO: screenshot of an app's Automations settings with timing fields and last runs">
+  <div>Screenshot placeholder: App automations settings</div>
+</Frame>
+
+Only administrators and roles with **Manage apps** can change automations.
+
+## When automations run
+
+| Trigger | Example |
+|---|---|
+| A record is created | Welcome message when a new member joins |
+| A field changes | Notify the customer when an order becomes Ready |
+| A record enters a stage | Nudge 3 days after a plan is Proposed |
+| A date is reached | Recall 6 months after the last visit |
+| An instalment is due | Fee reminder 3 days before the due date |
+| Every linked record reaches a stage | Send the comparison when all quotes are ready |
+| The customer picks an option | Mark the chosen quote as won |
+
+## What automations and buttons can do
+
+Send template · Send message · Send PDF · Send options (WhatsApp buttons or a list) · Create task · Move stage · Set field · Send payment link · Start bot flow · Create a record · Book, reschedule or cancel a booking.
+
+## Check what happened
+
+- **Show last runs** lists recent runs with their status: Done, Failed, Skipped, Running or Pending.
+- Each run is also written to the record's **Timeline** as *Automation*.
+- Automations cannot loop: a chain stops after 3 steps, and a record can trigger at most 20 runs an hour.
+
+<Tip>To send WhatsApp messages outside the 24-hour window, the app uses approved WhatsApp templates. Approve the templates that came with your app before turning on automations that send them.</Tip>

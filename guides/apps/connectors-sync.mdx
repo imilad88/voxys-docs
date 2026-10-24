@@ -1,0 +1,82 @@
+---
+title: Connectors and sync
+description: Keep an app module in sync with a system you already use, such as Odoo. Includes an Odoo walkthrough.
+sidebarTitle: Connectors and sync
+---
+
+Connectors link Voxys to the systems you already run: **Odoo**, ERPNext, SnapOS, 3CX, FHIR, Calendly and Shopify. With sync, records of an app module stay up to date with a model in the other system. For example, broker Quotes can sync with Odoo quotations.
+
+Every app works by hand from day one. A connector only replaces typing and copying.
+
+<Note>Connectors are paid add-ons. Add one under **Settings** › **Billing** › **Apps & connectors**, then connect it.</Note>
+
+## Odoo walkthrough
+
+### 1. Connect Odoo
+
+<Steps>
+  <Step title="Open the integration">
+    Go to **Settings** › **Integrations** › **Odoo**.
+  </Step>
+  <Step title="Enter your details">
+    Fill in **Odoo URL** (for example `https://your-company.odoo.com`), **Database**, **Login (email)** and **API key**. Create the API key in Odoo under your user's preferences, in the account security section.
+  </Step>
+  <Step title="Connect">
+    Click **Connect**. Contacts and companies start syncing with Odoo partners.
+  </Step>
+</Steps>
+
+<Frame caption="TODO: screenshot of the Connect Odoo form">
+  <div>Screenshot placeholder: Connect Odoo form</div>
+</Frame>
+
+### 2. Map an app module to Odoo
+
+<Steps>
+  <Step title="Open Connector sync">
+    Open the app from the main menu, go to **Settings**, then **Connector sync**. Only administrators can manage sync.
+  </Step>
+  <Step title="Add a sync">
+    Click **Add sync**. Choose the **Module** (for example Quotes), the **Connector** (Odoo) and the **Remote model** (for example `sale.order` or `crm.lead`). Use **Search models** to find custom models.
+  </Step>
+  <Step title="Choose direction and conflicts">
+    **Direction**: **Pull into the app**, **Push from the app** or **Both ways**. **When both sides changed**: **Latest change wins** or **Connected system wins**.
+  </Step>
+  <Step title="Map the fields">
+    Click **Match by name** to pair fields automatically, then adjust. For each row, choose the **App field**, the **Remote field** and a **Conversion**: **As is**, **Amount**, **Date**, **Linked record id** or **Selection value**. Read-only Odoo fields can only be pulled.
+  </Step>
+  <Step title="Group records (optional)">
+    Use **Group records by remote field** to keep related records together, for example all quotes of one Odoo opportunity.
+  </Step>
+  <Step title="Schedule and save">
+    Choose a **Schedule**: every 5 or 15 minutes, every hour, once a day, or **Manual and webhook only**. Make sure the sync is **Enabled**, save, then click **Run now** to test.
+  </Step>
+</Steps>
+
+<Frame caption="TODO: screenshot of the Connector sync mapping with field rows">
+  <div>Screenshot placeholder: Odoo field mapping</div>
+</Frame>
+
+### 3. Get changes instantly with a webhook (optional)
+
+Scheduled syncs pick up changes on their own. To see Odoo changes within seconds, let Odoo notify Voxys.
+
+<Steps>
+  <Step title="Copy the webhook URL">
+    In **Connector sync**, find **Webhook URL** and click **Copy**.
+  </Step>
+  <Step title="Create an automated action in Odoo">
+    In Odoo, turn on developer mode and open **Settings** › **Technical** › **Automation Rules** (**Automated Actions** in older versions). Create a rule on your model (for example Sales Order) that runs **On save**.
+  </Step>
+  <Step title="Send the webhook">
+    Set the action to **Send Webhook Notification** and paste the URL. Voxys then pulls the changed record.
+  </Step>
+</Steps>
+
+If the URL leaks, click **Rotate** to create a new one. The old URL stops working immediately, so update Odoo too.
+
+## Check sync results
+
+- Each mapping shows **Last run** and how many records were pulled and pushed, plus any conflicts or errors.
+- Synced changes appear on the record's **Timeline** as *Synced*, made by "Sync".
+- Removing a sync keeps the records in the app.

@@ -37,6 +37,33 @@
         ]
       },
       {
+        "anchor": "Product guides",
+        "icon": "book-open",
+        "groups": [
+          {
+            "group": "Apps",
+            "pages": [
+              "guides/apps/overview",
+              "guides/apps/install",
+              "guides/apps/ai-builder",
+              "guides/apps/editing-approvals",
+              "guides/apps/side-panel",
+              "guides/apps/automations",
+              "guides/apps/documents",
+              "guides/apps/connectors-sync",
+              "guides/apps/marketplace"
+            ]
+          },
+          {
+            "group": "Getting started",
+            "pages": [
+              "guides/apps/onboarding",
+              "guides/apps/notifications"
+            ]
+          }
+        ]
+      },
+      {
         "anchor": "API Reference",
         "icon": "square-terminal",
         "pages": [],
