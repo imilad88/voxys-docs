@@ -1,0 +1,74 @@
+---
+title: Apps platform
+description: Build a CRM shaped like the business. Define modules, fields, views and automations as data, then read and write records over the API.
+sidebarTitle: Apps overview
+---
+
+An **app** is a definition document (modules, fields, views, chat-panel sections, composer actions, automations and branded documents) that Voxys Connect renders with its own UI blocks. A dental clinic gets Patients, Treatment plans and Appointments. A broker gets Clients, Quotes, Policies and Renewals. Each installed app shows up in the main menu, in every chat's side panel and in the composer.
+
+Every endpoint needs the Apps platform enabled on the account. Base path: `https://connect.voxys.ai/api/v1/accounts/{account_id}/apps`. Authenticate with the `api_access_token` header.
+
+## Three ways to get an app
+
+1. **Install a template.** Call `GET /apps/templates` to list them (Bookings, Dental Clinic, Gym & Studio, Academy, Laundry, Car Rental, Property, Insurance Broker, Travel Agency, Sales, Projects). Then call `POST /apps/templates/{key}/install` with answers to its setup questions.
+2. **Write a definition.** `POST /apps/definitions/validate`, then `POST /apps/definitions`.
+3. **Ask the AI builder.** `POST /apps/builder/sessions` with a one-sentence description. The builder asks up to three questions, proposes a plan and writes a draft version for an administrator to approve.
+
+## The definition document
+
+```json
+{
+  "key": "dental_clinic",
+  "name": { "en": "Dental Clinic", "ar": "عيادة الأسنان" },
+  "icon": "i-lucide-smile",
+  "requires": ["booking", "tasks"],
+  "modules": [
+    { "key": "patients", "extends": "contact",
+      "fields": [{ "key": "file_no", "type": "text" }, { "key": "recall_due", "type": "date" }] },
+    { "key": "treatment_plans", "title_field": "treatment",
+      "fields": [
+        { "key": "patient", "type": "contact", "required": true },
+        { "key": "treatment", "type": "choice", "options": ["Root canal", "Braces", "Implant"] },
+        { "key": "value", "type": "money" },
+        { "key": "stage", "type": "stage", "stages": ["Proposed", "Accepted", "In progress", "Done"] }
+      ] },
+    { "key": "appointments", "engine": "booking" }
+  ],
+  "views": [
+    { "key": "plans", "type": "kanban", "module": "treatment_plans", "group_by": "stage",
+      "card": ["patient", "treatment", "value"] }
+  ],
+  "panel": { "sections": [{ "module": "treatment_plans", "show": ["treatment", "stage"], "actions": ["new", "link", "from_chat"] }] }
+}
+```
+
+- **Modules** come in three kinds. A generic module stores its own records. An `extends: contact | company` module adds fields to Contacts or Companies. An `engine` module (`booking`, `stages`, `tasks`, `leads`, `projects`) shows engine data (appointments, pipeline cards, activities) through the same records API.
+- **Field types:** text, long_text, number, money, date, datetime, choice, boolean, email, phone, url, file, contact, company, record_link, instalments, stage, booking, computed.
+- **Views:** table, record, form, kanban, calendar, board, list, dashboard.
+- The document is pure data. The validator rejects unknown properties, markup, templates and scripts, and every error comes back with a JSON pointer and a stable code (for example `unknown_field`, `duplicate_key`, `incompatible_view`).
+
+## Records
+
+```bash
+curl -G "https://connect.voxys.ai/api/v1/accounts/1/apps/dental_clinic/modules/treatment_plans/records" \
+  -H "api_access_token: $TOKEN" \
+  --data-urlencode 'filter={"stage":{"in":["Proposed","Accepted"]},"value":{"gte":10000}}' \
+  --data-urlencode 'sort=-updated_at'
+```
+
+- Filters are a JSON object; all keys are ANDed. Operators: `eq neq in contains gt gte lt lte between present blank`. Dates accept relative tokens such as `today`, `+30d` and `-7d`.
+- Money is stored as `{ "amount_minor": 45000, "currency": "BHD" }`. On input you may also send `{ "amount": 45, "currency": "BHD" }`.
+- Pagination is cursor-based: pass `meta.next_cursor` back as `cursor`.
+- `conversation_id` is always the conversation **display ID**, as elsewhere in the API.
+
+## Permissions
+
+Administrators can do everything. Custom roles can be granted `apps_manage` (definitions and approvals), `apps_edit` (all records, AI builder) or `apps_view` (read only). Otherwise the app's own `permissions` block applies (agents default to read and write). If a member cannot read an app, its endpoints return 404 for them.
+
+## Automations and connectors
+
+Automations (`record_created`, `field_changed`, `stage_entered`, `date_reached`, `instalment_due`, `all_linked_reached`, `choice_received`) are always installed **switched off**. Turn them on with `PATCH /apps/{app_key}/automations/{key}`. Modules can sync with a connected system such as Odoo through sync mappings, using push, pull or both directions.
+
+## Realtime
+
+Account members who can read the app receive the ActionCable events `app_record.created`, `app_record.updated` and `app_record.deleted`, with the payload `{ account_id, app_key, module_key, record }`.

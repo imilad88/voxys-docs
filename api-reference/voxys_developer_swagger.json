@@ -1,0 +1,1287 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Voxys Connect: Developer account",
+    "description": "Your developer plan, wallet and client connect links",
+    "version": "4.21.0"
+  },
+  "servers": [
+    {
+      "url": "https://connect.voxys.ai"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Developer plan and wallet"
+    }
+  ],
+  "paths": {
+    "/api/v1/accounts/{account_id}/developer": {
+      "get": {
+        "tags": [
+          "Developer plan and wallet"
+        ],
+        "operationId": "api-v1-accounts-developer-show",
+        "summary": "Get developer overview",
+        "description": "Returns everything the Developer home shows in one read - plan, WhatsApp numbers, other channels, API key count, webhooks, MCP server, WhatsApp wallet with its price table, and who pays Meta. Administrators only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Key of the current billing plan; null without a subscription."
+                        },
+                        "name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "pro": {
+                          "type": "boolean",
+                          "description": "Whether the account is on Developer Pro (client connect links, Voxys pays Meta)."
+                        },
+                        "intent": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "The developer plan chosen during onboarding."
+                        }
+                      }
+                    },
+                    "numbers": {
+                      "type": "array",
+                      "description": "WhatsApp numbers with their stored health (no live Meta call).",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "inbox_id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "phone_number": {
+                            "type": "string"
+                          },
+                          "phone_number_id": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "waba_id": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "quality_rating": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "messaging_limit": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "channels": {
+                      "type": "array",
+                      "description": "The account's other (non-WhatsApp) inboxes.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "inbox_id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "channel_type": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "api_keys": {
+                      "type": "object",
+                      "properties": {
+                        "active": {
+                          "type": "integer",
+                          "description": "Number of API keys that are not revoked."
+                        }
+                      }
+                    },
+                    "webhooks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "subscriptions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "mcp": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Whether the MCP server feature is enabled for the account."
+                        },
+                        "endpoint": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "wallet": {
+                      "type": "object",
+                      "properties": {
+                        "balance": {
+                          "type": "number"
+                        },
+                        "held": {
+                          "type": "number",
+                          "description": "Credits reserved for messages in flight."
+                        },
+                        "usage": {
+                          "type": "object",
+                          "properties": {
+                            "marketing": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer"
+                                },
+                                "cost": {
+                                  "type": "number"
+                                },
+                                "rate": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "utility": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer"
+                                },
+                                "cost": {
+                                  "type": "number"
+                                },
+                                "rate": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "authentication": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer"
+                                },
+                                "cost": {
+                                  "type": "number"
+                                },
+                                "rate": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "service": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer"
+                                },
+                                "free_count": {
+                                  "type": "integer"
+                                },
+                                "cost": {
+                                  "type": "number"
+                                },
+                                "rate": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "calls": {
+                              "type": "object",
+                              "properties": {
+                                "minutes": {
+                                  "type": "integer"
+                                },
+                                "cost": {
+                                  "type": "number"
+                                },
+                                "rate_per_min": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "total": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer"
+                                },
+                                "cost": {
+                                  "type": "number"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "prices": {
+                          "type": "array",
+                          "description": "Per-message prices for the account's markets (recipients of the last 30 days, else a default list). Plain categories are the Voxys-pays price; `_fee` ones the platform fee when the account pays Meta itself. Null when no price applies.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "market": {
+                                "type": "string"
+                              },
+                              "marketing": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "marketing_fee": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "utility": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "utility_fee": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "authentication": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "authentication_fee": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "service": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "service_fee": {
+                                "type": "number",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "cost_pricing_from": {
+                          "type": "string",
+                          "format": "date",
+                          "nullable": true,
+                          "description": "Date the cost-plus pricing rule takes effect, when configured."
+                        }
+                      }
+                    },
+                    "payment_setup": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "own_card",
+                            "voxys_pays"
+                          ],
+                          "description": "Who pays Meta for the account's WhatsApp messages."
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "own_card",
+                            "waiting_topup",
+                            "waiting_card",
+                            "live"
+                          ],
+                          "description": "`own_card` in own-card mode; with `voxys_pays` it moves `waiting_topup` → `waiting_card` → `live`. Template sends are blocked until it is `live`."
+                        },
+                        "min_topup": {
+                          "type": "number",
+                          "description": "Wallet balance needed to leave `waiting_topup`."
+                        },
+                        "available_modes": {
+                          "type": "array",
+                          "description": "Modes the account may choose (`voxys_pays` needs Developer Pro).",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/developer/auto_top_up": {
+      "get": {
+        "tags": [
+          "Developer plan and wallet"
+        ],
+        "operationId": "api-v1-accounts-developer-wallet-show",
+        "summary": "Get wallet auto top-up",
+        "description": "Returns the WhatsApp wallet auto top-up settings and the result of the last attempt. Administrators only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "True only when auto top-up is on with a positive threshold and amount."
+                    },
+                    "threshold": {
+                      "type": "number",
+                      "description": "Wallet balance (wallet currency) below which the saved card is charged."
+                    },
+                    "amount": {
+                      "type": "number",
+                      "description": "Amount charged per top-up (wallet currency)."
+                    },
+                    "has_card": {
+                      "type": "boolean",
+                      "description": "Whether the account has a saved card to charge."
+                    },
+                    "last_result": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Outcome of the last attempt (e.g. `succeeded`, `pending`, `failed`, `no_card`)."
+                    },
+                    "last_result_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Developer plan and wallet"
+        ],
+        "operationId": "api-v1-accounts-developer-wallet-update",
+        "summary": "Update wallet auto top-up",
+        "description": "Turns WhatsApp wallet auto top-up on or off. When on, the saved card is charged `amount` whenever a deduction leaves the wallet below `threshold`, at most once every 24 hours. Omitted fields reset (`enabled` to false, `threshold` and `amount` to 0). Administrators only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "threshold": {
+                    "type": "number",
+                    "description": "Wallet balance (wallet currency) that triggers a top-up. Must be above 0 when enabled."
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "Amount charged per top-up (wallet currency). Must be above 0 when enabled."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The settings after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "True only when auto top-up is on with a positive threshold and amount."
+                    },
+                    "threshold": {
+                      "type": "number",
+                      "description": "Wallet balance (wallet currency) below which the saved card is charged."
+                    },
+                    "amount": {
+                      "type": "number",
+                      "description": "Amount charged per top-up (wallet currency)."
+                    },
+                    "has_card": {
+                      "type": "boolean",
+                      "description": "Whether the account has a saved card to charge."
+                    },
+                    "last_result": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Outcome of the last attempt (e.g. `succeeded`, `pending`, `failed`, `no_card`)."
+                    },
+                    "last_result_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Enabled with a non-positive or non-numeric threshold or amount, or enabled without a saved card.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/developer/clients": {
+      "get": {
+        "tags": [
+          "Developer plan and wallet"
+        ],
+        "operationId": "api-v1-accounts-developer-clients-index",
+        "summary": "List developer clients",
+        "description": "Lists the clients of a Developer Pro account, newest first, with the WhatsApp inbox each client connected and the state of the latest connect link. Administrators of a Developer Pro account only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "inbox": {
+                            "type": "object",
+                            "nullable": true,
+                            "description": "The WhatsApp inbox the client connected; null until the client completes a connect link.",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "phone_number": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "latest_link": {
+                            "type": "object",
+                            "nullable": true,
+                            "description": "The most recent connect link sent to the client, or null when none was created.",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "created",
+                                  "opened",
+                                  "authorizing",
+                                  "completed",
+                                  "failed",
+                                  "cancelled",
+                                  "expired",
+                                  "imported"
+                                ]
+                              },
+                              "expires_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not on the Developer Pro plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Developer plan and wallet"
+        ],
+        "operationId": "api-v1-accounts-developer-clients-create",
+        "summary": "Create a developer client",
+        "description": "Adds a client to a Developer Pro account. Send the client a connect link afterwards so they can connect their WhatsApp number as an inbox in this account. Administrators of a Developer Pro account only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Client name; the inbox the client connects is named after it."
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Optional contact email of the client."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "inbox": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "Always null for a new client."
+                    },
+                    "latest_link": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "Always null for a new client."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not on the Developer Pro plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The name is missing or too long, or the email is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/developer/clients/{client_id}/connect_links": {
+      "post": {
+        "tags": [
+          "Developer plan and wallet"
+        ],
+        "operationId": "api-v1-accounts-developer-connect_links-create",
+        "summary": "Create a client connect link",
+        "description": "Creates a one-time link the client opens to connect their WhatsApp number to this account. Any pending link of the client is cancelled first. The link expires after 7 days and its URL is returned only once (it is not stored). Administrators of a Developer Pro account only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "client_id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the developer client.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "The hosted connect page, with the one-time token in the URL fragment."
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not on the Developer Pro plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The client does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The client already connected a number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/developer/clients/{client_id}/connect_links/{id}": {
+      "delete": {
+        "tags": [
+          "Developer plan and wallet"
+        ],
+        "operationId": "api-v1-accounts-developer-connect_links-destroy",
+        "summary": "Revoke a client connect link",
+        "description": "Cancels a client's connect link if it is still pending and returns its state. A link that was already used, failed or expired is returned unchanged. Administrators of a Developer Pro account only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "client_id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the developer client.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the connect link.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "created",
+                        "opened",
+                        "authorizing",
+                        "completed",
+                        "failed",
+                        "cancelled",
+                        "expired",
+                        "imported"
+                      ]
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not on the Developer Pro plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The client or link does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/developer/clients/{id}": {
+      "delete": {
+        "tags": [
+          "Developer plan and wallet"
+        ],
+        "operationId": "api-v1-accounts-developer-clients-destroy",
+        "summary": "Delete a developer client",
+        "description": "Deletes a client and all of its connect links. An inbox the client already connected stays in the account. Administrators of a Developer Pro account only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the developer client.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "description": "The user is not an administrator of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not on the Developer Pro plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The client does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/developer/payment_setup": {
+      "post": {
+        "tags": [
+          "Developer plan and wallet"
+        ],
+        "operationId": "api-v1-accounts-developer-payment_setups-create",
+        "summary": "Choose who pays Meta",
+        "description": "Sets who pays Meta for the account's WhatsApp messages. `own_card` bills the account's own card through Meta; `voxys_pays` (Developer Pro only) charges the WhatsApp wallet the full price and waits for a top-up before the owner is alerted to attach the platform card. Administrators only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mode"
+                ],
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "own_card",
+                      "voxys_pays"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account's payment setup after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "own_card",
+                        "voxys_pays"
+                      ],
+                      "description": "Who pays Meta for the account's WhatsApp messages."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "own_card",
+                        "waiting_topup",
+                        "waiting_card",
+                        "live"
+                      ],
+                      "description": "`own_card` in own-card mode; with `voxys_pays` it moves `waiting_topup` → `waiting_card` → `live`. Template sends are blocked until it is `live`."
+                    },
+                    "min_topup": {
+                      "type": "number",
+                      "description": "Wallet balance needed to leave `waiting_topup`."
+                    },
+                    "available_modes": {
+                      "type": "array",
+                      "description": "Modes the account may choose (`voxys_pays` needs Developer Pro).",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`mode` is missing, or the mode is not available to the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "userBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using a user API token from **Profile Settings**."
+      },
+      "agentBotBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using an agent bot token from **Settings → Agent Bots**."
+      },
+      "platformAppBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using the platform token you get from us."
+      },
+      "userApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your API token in **Profile Settings**. The `api_access_token` header remains supported, but will be deprecated in a future release. For new integrations, use Bearer authentication."
+      },
+      "agentBotApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your agent bot token in **Settings → Agent Bots**. Agent bot tokens can access only bot-permitted APIs."
+      },
+      "platformAppApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "The platform token you get from us. Platform app tokens can provision agent bots, accounts, users, and roles."
+      }
+    },
+    "parameters": {
+      "account_id": {
+        "in": "path",
+        "name": "account_id",
+        "schema": {
+          "type": "integer"
+        },
+        "required": true,
+        "description": "The numeric ID of the account"
+      }
+    }
+  }
+}

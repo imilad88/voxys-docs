@@ -1,51 +1,2074 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Voxys Connect \u2013 Extended Features",
-    "description": "API documentation for Voxys Connect extended features: Campaigns, WhatsApp Templates & Flows, Appointments, Scheduled Messages, Projects, Internal Channels, Customer Pulse, and Reports.",
-    "version": "1.0.0",
-    "contact": {
-      "email": "support@voxys.ai"
-    },
-    "license": {
-      "name": "MIT License",
-      "url": "https://opensource.org/licenses/MIT"
-    }
+    "title": "Voxys Connect: WhatsApp",
+    "description": "Message templates and WhatsApp Flows",
+    "version": "4.21.0"
   },
   "servers": [
     {
       "url": "https://connect.voxys.ai"
     }
   ],
-  "x-tagGroups": [
-    {
-      "name": "Whatsapp",
-      "tags": [
-        "WhatsApp Templates",
-        "WhatsApp Flows"
-      ]
-    }
-  ],
   "tags": [
     {
-      "name": "WhatsApp Templates",
-      "description": "Create, manage, and submit WhatsApp message templates to Meta"
+      "name": "WhatsApp templates"
     },
     {
-      "name": "WhatsApp Flows",
-      "description": "Build and publish interactive WhatsApp Flows"
-    }
-  ],
-  "security": [
-    {
-      "userApiKey": []
+      "name": "WhatsApp Flows"
     }
   ],
   "paths": {
+    "/api/v1/accounts/{account_id}/whatsapp_flows": {
+      "get": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "listWhatsappFlows",
+        "summary": "List WhatsApp Flows",
+        "description": "Returns all WhatsApp Flows for the account.",
+        "responses": {
+          "200": {
+            "description": "Flows list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/whatsapp_flow"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "createWhatsappFlow",
+        "summary": "Create WhatsApp Flow",
+        "description": "Creates a new WhatsApp Flow.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/whatsapp_flow_create"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Flow created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/whatsapp_flow"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_flows/sync_from_meta": {
+      "post": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "syncWhatsappFlowsFromMeta",
+        "summary": "Sync flows from Meta",
+        "description": "Imports WhatsApp Flows from Meta for the given inbox.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "inbox_id"
+                ],
+                "properties": {
+                  "inbox_id": {
+                    "type": "integer",
+                    "description": "WhatsApp inbox ID to sync flows from"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Flows synced from Meta"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_flows/{id}": {
+      "get": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_flows-show",
+        "summary": "Get a WhatsApp flow",
+        "description": "Returns a flow with its flow JSON and the endpoint public key. Administrators only; needs the `whatsapp_flows` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The WhatsApp flow ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "inbox_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "whatsapp_channel_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "meta_flow_id": {
+                      "type": "string",
+                      "description": "Flow ID on Meta, once created there.",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "published",
+                        "deprecated",
+                        "blocked",
+                        "throttled"
+                      ]
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Meta flow categories, e.g. `LEAD_GENERATION`."
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "inbox_name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "can_publish": {
+                      "type": "boolean"
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "True while the flow is a draft."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cloned_from_id": {
+                      "type": "integer",
+                      "description": "The flow this one was cloned from.",
+                      "nullable": true
+                    },
+                    "endpoint_uri": {
+                      "type": "string",
+                      "description": "Data endpoint for flows with an endpoint.",
+                      "nullable": true
+                    },
+                    "webhook_url": {
+                      "type": "string",
+                      "description": "Where submitted responses are forwarded.",
+                      "nullable": true
+                    },
+                    "flow_mode": {
+                      "type": "string",
+                      "enum": [
+                        "with_endpoint",
+                        "without_endpoint"
+                      ]
+                    },
+                    "json_version": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "data_api_version": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "auto_create_lead": {
+                      "type": "boolean",
+                      "description": "Create a lead when a response is submitted."
+                    },
+                    "funnel_stage_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "funnel_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "field_mappings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "target": {
+                            "type": "string"
+                          },
+                          "attribute": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "description": "How response fields map to contact or lead attributes."
+                    },
+                    "validation_errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Errors Meta reported for the flow JSON."
+                    },
+                    "health": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Health status reported by Meta."
+                    },
+                    "flow_json": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "The WhatsApp Flow JSON (screens, routing model, version)."
+                    },
+                    "public_key": {
+                      "type": "string",
+                      "description": "Public key of the number's flow endpoint (the private key is never returned).",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `whatsapp_flows` feature is not enabled for the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flow does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_flows-update",
+        "summary": "Update a WhatsApp flow",
+        "description": "Updates a draft flow and pushes it to Meta unless `skip_meta_sync` is set or it has no WhatsApp number. Published flows cannot be edited (clone them instead). A failed Meta push still saves locally and is returned in `meta_sync_error`. Administrators only; needs the `whatsapp_flows` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The WhatsApp flow ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "inbox_id": {
+                    "type": "integer",
+                    "description": "WhatsApp inbox the flow belongs to."
+                  },
+                  "endpoint_uri": {
+                    "type": "string",
+                    "description": "Data endpoint URL for flows with an endpoint."
+                  },
+                  "flow_json": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "WhatsApp Flow JSON (object or JSON string). Keys you omit keep their stored value."
+                  },
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Meta flow categories."
+                  },
+                  "webhook_url": {
+                    "type": "string",
+                    "description": "Where submitted responses are forwarded."
+                  },
+                  "auto_create_lead": {
+                    "type": "boolean"
+                  },
+                  "funnel_stage_id": {
+                    "type": "integer",
+                    "description": "Pipeline stage for leads created from responses."
+                  },
+                  "field_mappings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "description": "Flow field name."
+                        },
+                        "target": {
+                          "type": "string",
+                          "description": "`contact` or `lead`."
+                        },
+                        "attribute": {
+                          "type": "string",
+                          "description": "Attribute to fill."
+                        }
+                      }
+                    }
+                  },
+                  "skip_meta_sync": {
+                    "type": "boolean",
+                    "description": "Save locally without pushing to Meta."
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "inbox_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "whatsapp_channel_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "meta_flow_id": {
+                      "type": "string",
+                      "description": "Flow ID on Meta, once created there.",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "published",
+                        "deprecated",
+                        "blocked",
+                        "throttled"
+                      ]
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Meta flow categories, e.g. `LEAD_GENERATION`."
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "inbox_name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "can_publish": {
+                      "type": "boolean"
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "True while the flow is a draft."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cloned_from_id": {
+                      "type": "integer",
+                      "description": "The flow this one was cloned from.",
+                      "nullable": true
+                    },
+                    "endpoint_uri": {
+                      "type": "string",
+                      "description": "Data endpoint for flows with an endpoint.",
+                      "nullable": true
+                    },
+                    "webhook_url": {
+                      "type": "string",
+                      "description": "Where submitted responses are forwarded.",
+                      "nullable": true
+                    },
+                    "flow_mode": {
+                      "type": "string",
+                      "enum": [
+                        "with_endpoint",
+                        "without_endpoint"
+                      ]
+                    },
+                    "json_version": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "data_api_version": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "auto_create_lead": {
+                      "type": "boolean",
+                      "description": "Create a lead when a response is submitted."
+                    },
+                    "funnel_stage_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "funnel_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "field_mappings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "target": {
+                            "type": "string"
+                          },
+                          "attribute": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "description": "How response fields map to contact or lead attributes."
+                    },
+                    "validation_errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Errors Meta reported for the flow JSON."
+                    },
+                    "health": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Health status reported by Meta."
+                    },
+                    "flow_json": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "The WhatsApp Flow JSON (screens, routing model, version)."
+                    },
+                    "public_key": {
+                      "type": "string",
+                      "description": "Public key of the number's flow endpoint (the private key is never returned).",
+                      "nullable": true
+                    },
+                    "meta_sync_error": {
+                      "type": "string",
+                      "description": "Present when the Meta push failed."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `whatsapp_flows` feature is not enabled for the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flow does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The flow is not a draft, or validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_flows-destroy",
+        "summary": "Delete a WhatsApp flow",
+        "description": "Deletes a draft or deprecated flow; a draft is also deleted on Meta. Published flows must be deprecated first. Administrators only; needs the `whatsapp_flows` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The WhatsApp flow ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "The user is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `whatsapp_flows` feature is not enabled for the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flow does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The flow is published (`deprecate first`), or Meta refused the delete.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_flows/{id}/clone": {
+      "post": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_flows-duplicate",
+        "summary": "Clone a WhatsApp flow",
+        "description": "Creates a draft copy named \"<name> (copy)\" with the same JSON and settings; if the source is on Meta the copy is created there too. Use it to edit a published flow. Administrators only; needs the `whatsapp_flows` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The WhatsApp flow ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "inbox_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "whatsapp_channel_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "meta_flow_id": {
+                      "type": "string",
+                      "description": "Flow ID on Meta, once created there.",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "published",
+                        "deprecated",
+                        "blocked",
+                        "throttled"
+                      ]
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Meta flow categories, e.g. `LEAD_GENERATION`."
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "inbox_name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "can_publish": {
+                      "type": "boolean"
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "True while the flow is a draft."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cloned_from_id": {
+                      "type": "integer",
+                      "description": "The flow this one was cloned from.",
+                      "nullable": true
+                    },
+                    "endpoint_uri": {
+                      "type": "string",
+                      "description": "Data endpoint for flows with an endpoint.",
+                      "nullable": true
+                    },
+                    "webhook_url": {
+                      "type": "string",
+                      "description": "Where submitted responses are forwarded.",
+                      "nullable": true
+                    },
+                    "flow_mode": {
+                      "type": "string",
+                      "enum": [
+                        "with_endpoint",
+                        "without_endpoint"
+                      ]
+                    },
+                    "json_version": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "data_api_version": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "auto_create_lead": {
+                      "type": "boolean",
+                      "description": "Create a lead when a response is submitted."
+                    },
+                    "funnel_stage_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "funnel_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "field_mappings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "target": {
+                            "type": "string"
+                          },
+                          "attribute": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "description": "How response fields map to contact or lead attributes."
+                    },
+                    "validation_errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Errors Meta reported for the flow JSON."
+                    },
+                    "health": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Health status reported by Meta."
+                    },
+                    "flow_json": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "The WhatsApp Flow JSON (screens, routing model, version)."
+                    },
+                    "public_key": {
+                      "type": "string",
+                      "description": "Public key of the number's flow endpoint (the private key is never returned).",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `whatsapp_flows` feature is not enabled for the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flow does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Meta rejected the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation_errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_flows/{id}/deprecate": {
+      "post": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_flows-deprecate",
+        "summary": "Deprecate a WhatsApp flow",
+        "description": "Deprecates a published flow on Meta so it can no longer be sent. Administrators only; needs the `whatsapp_flows` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The WhatsApp flow ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "inbox_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "whatsapp_channel_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "meta_flow_id": {
+                      "type": "string",
+                      "description": "Flow ID on Meta, once created there.",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "published",
+                        "deprecated",
+                        "blocked",
+                        "throttled"
+                      ]
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Meta flow categories, e.g. `LEAD_GENERATION`."
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "inbox_name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "can_publish": {
+                      "type": "boolean"
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "True while the flow is a draft."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cloned_from_id": {
+                      "type": "integer",
+                      "description": "The flow this one was cloned from.",
+                      "nullable": true
+                    },
+                    "endpoint_uri": {
+                      "type": "string",
+                      "description": "Data endpoint for flows with an endpoint.",
+                      "nullable": true
+                    },
+                    "webhook_url": {
+                      "type": "string",
+                      "description": "Where submitted responses are forwarded.",
+                      "nullable": true
+                    },
+                    "flow_mode": {
+                      "type": "string",
+                      "enum": [
+                        "with_endpoint",
+                        "without_endpoint"
+                      ]
+                    },
+                    "json_version": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "data_api_version": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "auto_create_lead": {
+                      "type": "boolean",
+                      "description": "Create a lead when a response is submitted."
+                    },
+                    "funnel_stage_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "funnel_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "field_mappings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "target": {
+                            "type": "string"
+                          },
+                          "attribute": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "description": "How response fields map to contact or lead attributes."
+                    },
+                    "validation_errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Errors Meta reported for the flow JSON."
+                    },
+                    "health": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Health status reported by Meta."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `whatsapp_flows` feature is not enabled for the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flow does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Meta rejected the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation_errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_flows/{id}/preview": {
+      "get": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_flows-preview",
+        "summary": "Get a WhatsApp flow preview link",
+        "description": "Returns Meta's web preview link for the flow. The flow must exist on Meta. Administrators only; needs the `whatsapp_flows` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The WhatsApp flow ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "preview_url": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "description": "When the preview link expires.",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `whatsapp_flows` feature is not enabled for the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flow does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Meta rejected the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation_errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_flows/{id}/publish": {
+      "post": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "publishWhatsappFlow",
+        "summary": "Publish WhatsApp Flow",
+        "description": "Publishes a draft WhatsApp Flow to Meta.",
+        "responses": {
+          "200": {
+            "description": "Flow published"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_flows/{id}/responses": {
+      "get": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_flows-responses",
+        "summary": "List WhatsApp flow responses",
+        "description": "Lists the responses submitted to a flow, newest first. Administrators only; needs the `whatsapp_flows` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The WhatsApp flow ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number (default 1).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Responses per page (default 25).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "response_data": {
+                            "type": "object",
+                            "additionalProperties": true,
+                            "description": "Submitted field values."
+                          },
+                          "screen_id": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "is_complete": {
+                            "type": "boolean"
+                          },
+                          "submitted_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "conversation_id": {
+                            "type": "integer",
+                            "description": "Conversation display ID.",
+                            "nullable": true
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "contact": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "phone_number": {
+                                "type": "string"
+                              }
+                            },
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total_count": {
+                          "type": "integer"
+                        },
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "total_pages": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `whatsapp_flows` feature is not enabled for the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flow does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_flows/{id}/send": {
+      "post": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_flows-send_message",
+        "summary": "Send a WhatsApp flow in a conversation",
+        "description": "Sends the flow as an interactive message in a WhatsApp conversation of the same number. The flow must be published (or sent in `draft` mode for testing) and the 24-hour window open. Any agent who can see the conversation may send it; needs the `whatsapp_flows` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The WhatsApp flow ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "conversation_id": {
+                    "type": "integer",
+                    "description": "Display ID of the conversation."
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "Message text (defaults to the flow name)."
+                  },
+                  "flow_cta": {
+                    "type": "string",
+                    "description": "Button label (default `Open`)."
+                  },
+                  "header": {
+                    "type": "string"
+                  },
+                  "footer": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "draft"
+                    ],
+                    "description": "Send the draft version for testing."
+                  }
+                },
+                "required": [
+                  "conversation_id"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "content": {
+                      "type": "string"
+                    },
+                    "account_id": {
+                      "type": "integer"
+                    },
+                    "inbox_id": {
+                      "type": "integer"
+                    },
+                    "conversation_id": {
+                      "type": "integer",
+                      "description": "Conversation display ID."
+                    },
+                    "message_type": {
+                      "type": "integer",
+                      "description": "1 = outgoing."
+                    },
+                    "content_type": {
+                      "type": "string"
+                    },
+                    "content_attributes": {
+                      "type": "object",
+                      "properties": {
+                        "flow_id": {
+                          "type": "string"
+                        },
+                        "flow_cta": {
+                          "type": "string"
+                        },
+                        "mode": {
+                          "type": "string"
+                        },
+                        "header": {
+                          "type": "string"
+                        },
+                        "footer": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "source_id": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sender": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "created_at": {
+                      "type": "integer",
+                      "description": "Unix timestamp."
+                    }
+                  },
+                  "description": "The created message."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user cannot access the conversation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `whatsapp_flows` feature is not enabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flow or conversation does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Wrong inbox, flow not on Meta, flow not published, or the reply window is closed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_flows/{id}/sync_status": {
+      "post": {
+        "tags": [
+          "WhatsApp Flows"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_flows-sync_status",
+        "summary": "Refresh a WhatsApp flow status",
+        "description": "Reads the flow's status, validation errors and health from Meta and stores them. Administrators only; needs the `whatsapp_flows` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The WhatsApp flow ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "inbox_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "whatsapp_channel_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "meta_flow_id": {
+                      "type": "string",
+                      "description": "Flow ID on Meta, once created there.",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "published",
+                        "deprecated",
+                        "blocked",
+                        "throttled"
+                      ]
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Meta flow categories, e.g. `LEAD_GENERATION`."
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "inbox_name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "can_publish": {
+                      "type": "boolean"
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "True while the flow is a draft."
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cloned_from_id": {
+                      "type": "integer",
+                      "description": "The flow this one was cloned from.",
+                      "nullable": true
+                    },
+                    "endpoint_uri": {
+                      "type": "string",
+                      "description": "Data endpoint for flows with an endpoint.",
+                      "nullable": true
+                    },
+                    "webhook_url": {
+                      "type": "string",
+                      "description": "Where submitted responses are forwarded.",
+                      "nullable": true
+                    },
+                    "flow_mode": {
+                      "type": "string",
+                      "enum": [
+                        "with_endpoint",
+                        "without_endpoint"
+                      ]
+                    },
+                    "json_version": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "data_api_version": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "auto_create_lead": {
+                      "type": "boolean",
+                      "description": "Create a lead when a response is submitted."
+                    },
+                    "funnel_stage_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "funnel_id": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "field_mappings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "target": {
+                            "type": "string"
+                          },
+                          "attribute": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "description": "How response fields map to contact or lead attributes."
+                    },
+                    "validation_errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Errors Meta reported for the flow JSON."
+                    },
+                    "health": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "Health status reported by Meta."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `whatsapp_flows` feature is not enabled for the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The flow does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The flow is not on Meta yet, or Meta refused the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation_errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/accounts/{account_id}/whatsapp_templates": {
       "get": {
         "tags": [
-          "WhatsApp Templates"
+          "WhatsApp templates"
         ],
         "operationId": "listWhatsappTemplates",
         "summary": "List WhatsApp templates",
@@ -129,11 +2152,16 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       },
       "post": {
         "tags": [
-          "WhatsApp Templates"
+          "WhatsApp templates"
         ],
         "operationId": "createWhatsappTemplate",
         "summary": "Create WhatsApp template",
@@ -165,13 +2193,18 @@
           "422": {
             "$ref": "#/components/responses/unprocessable"
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       }
     },
     "/api/v1/accounts/{account_id}/whatsapp_templates/analytics": {
       "get": {
         "tags": [
-          "WhatsApp Templates"
+          "WhatsApp templates"
         ],
         "operationId": "getWhatsappTemplateAnalytics",
         "summary": "Template analytics",
@@ -208,13 +2241,83 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_templates/destroy_multiple": {
+      "delete": {
+        "tags": [
+          "WhatsApp templates"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_templates-destroy_multiple",
+        "summary": "Delete several WhatsApp templates",
+        "description": "Marks each listed template as DELETED when its current status allows deletion (others are skipped silently), then queues a template sync from Meta. Administrators only; requires the WhatsApp template builder feature. Returns an empty 200 response.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ids"
+                ],
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "description": "Ids of the templates to delete.",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Templates processed (empty body)"
+          },
+          "403": {
+            "description": "Not an administrator, or the WhatsApp template builder feature is not enabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "redirect_to": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/accounts/{account_id}/whatsapp_templates/upload_media": {
       "post": {
         "tags": [
-          "WhatsApp Templates"
+          "WhatsApp templates"
         ],
         "operationId": "uploadWhatsappTemplateMedia",
         "summary": "Upload template media",
@@ -268,13 +2371,97 @@
           "422": {
             "$ref": "#/components/responses/unprocessable"
           }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/whatsapp_templates/visibility": {
+      "post": {
+        "tags": [
+          "WhatsApp templates"
+        ],
+        "operationId": "api-v1-accounts-whatsapp_templates-visibility",
+        "summary": "Show or hide a WhatsApp template from agents",
+        "description": "Sets whether agents can see a template (matched by name and language) in each of the given WhatsApp inboxes. Administrators always see every template. Admin-only; does not need the template builder feature. Returns an empty 200 response.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "language",
+                  "inbox_ids"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Template name."
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "Template language code, e.g. `en_US`."
+                  },
+                  "inbox_ids": {
+                    "type": "array",
+                    "description": "WhatsApp inbox ids the setting applies to. Ids outside the account are ignored.",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "agent_visible": {
+                    "type": "boolean",
+                    "description": "true shows the template to agents in these inboxes, false hides it."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Visibility saved (empty body)"
+          },
+          "403": {
+            "description": "Caller is not an administrator (empty body)"
+          },
+          "422": {
+            "description": "A required parameter is missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/accounts/{account_id}/whatsapp_templates/{id}": {
       "get": {
         "tags": [
-          "WhatsApp Templates"
+          "WhatsApp templates"
         ],
         "operationId": "getWhatsappTemplate",
         "summary": "Show WhatsApp template",
@@ -296,11 +2483,16 @@
           "404": {
             "$ref": "#/components/responses/not_found"
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       },
       "patch": {
         "tags": [
-          "WhatsApp Templates"
+          "WhatsApp templates"
         ],
         "operationId": "updateWhatsappTemplate",
         "summary": "Update WhatsApp template",
@@ -332,15 +2524,20 @@
           "422": {
             "$ref": "#/components/responses/unprocessable"
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       },
       "delete": {
         "tags": [
-          "WhatsApp Templates"
+          "WhatsApp templates"
         ],
         "operationId": "deleteWhatsappTemplate",
         "summary": "Delete WhatsApp template",
-        "description": "Soft-deletes a WhatsApp template.",
+        "description": "Soft-deletes a WhatsApp template. Administrators only (403 otherwise).",
         "responses": {
           "200": {
             "description": "Template deleted"
@@ -348,37 +2545,24 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           },
+          "403": {
+            "description": "Not an administrator"
+          },
           "404": {
             "$ref": "#/components/responses/not_found"
           }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/whatsapp_templates/{id}/submit": {
-      "post": {
-        "tags": [
-          "WhatsApp Templates"
-        ],
-        "operationId": "submitWhatsappTemplate",
-        "summary": "Submit template to Meta",
-        "description": "Submits a draft template to Meta for review and approval.",
-        "responses": {
-          "200": {
-            "description": "Template submitted to Meta"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
+        },
+        "security": [
+          {
+            "userApiKey": []
           }
-        }
+        ]
       }
     },
     "/api/v1/accounts/{account_id}/whatsapp_templates/{id}/clone": {
       "post": {
         "tags": [
-          "WhatsApp Templates"
+          "WhatsApp templates"
         ],
         "operationId": "cloneWhatsappTemplate",
         "summary": "Clone template",
@@ -419,63 +2603,25 @@
           "422": {
             "$ref": "#/components/responses/unprocessable"
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       }
     },
-    "/api/v1/accounts/{account_id}/whatsapp_flows": {
-      "get": {
-        "tags": [
-          "WhatsApp Flows"
-        ],
-        "operationId": "listWhatsappFlows",
-        "summary": "List WhatsApp Flows",
-        "description": "Returns all WhatsApp Flows for the account.",
-        "responses": {
-          "200": {
-            "description": "Flows list",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/whatsapp_flow"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          }
-        }
-      },
+    "/api/v1/accounts/{account_id}/whatsapp_templates/{id}/submit": {
       "post": {
         "tags": [
-          "WhatsApp Flows"
+          "WhatsApp templates"
         ],
-        "operationId": "createWhatsappFlow",
-        "summary": "Create WhatsApp Flow",
-        "description": "Creates a new WhatsApp Flow.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/whatsapp_flow_create"
-              }
-            }
-          }
-        },
+        "operationId": "submitWhatsappTemplate",
+        "summary": "Submit template to Meta",
+        "description": "Submits a draft template to Meta for review and approval.",
         "responses": {
-          "201": {
-            "description": "Flow created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/whatsapp_flow"
-                }
-              }
-            }
+          "200": {
+            "description": "Template submitted to Meta"
           },
           "401": {
             "$ref": "#/components/responses/unauthorized"
@@ -483,106 +2629,71 @@
           "422": {
             "$ref": "#/components/responses/unprocessable"
           }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/whatsapp_flows/{id}/publish": {
-      "post": {
-        "tags": [
-          "WhatsApp Flows"
-        ],
-        "operationId": "publishWhatsappFlow",
-        "summary": "Publish WhatsApp Flow",
-        "description": "Publishes a draft WhatsApp Flow to Meta.",
-        "responses": {
-          "200": {
-            "description": "Flow published"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/whatsapp_flows/sync_from_meta": {
-      "post": {
-        "tags": [
-          "WhatsApp Flows"
-        ],
-        "operationId": "syncWhatsappFlowsFromMeta",
-        "summary": "Sync flows from Meta",
-        "description": "Imports WhatsApp Flows from Meta for the given inbox.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "inbox_id"
-                ],
-                "properties": {
-                  "inbox_id": {
-                    "type": "integer",
-                    "description": "WhatsApp inbox ID to sync flows from"
-                  }
-                }
-              }
-            }
-          }
         },
-        "responses": {
-          "200": {
-            "description": "Flows synced from Meta"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
+        "security": [
+          {
+            "userApiKey": []
           }
-        }
+        ]
       }
     }
   },
   "components": {
     "securitySchemes": {
+      "userBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using a user API token from **Profile Settings**."
+      },
+      "agentBotBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using an agent bot token from **Settings → Agent Bots**."
+      },
+      "platformAppBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using the platform token you get from us."
+      },
       "userApiKey": {
         "type": "apiKey",
         "in": "header",
         "name": "api_access_token",
-        "description": "All API requests must include the `api_access_token` header with a valid agent or administrator token."
+        "description": "Find your API token in **Profile Settings**. The `api_access_token` header remains supported, but will be deprecated in a future release. For new integrations, use Bearer authentication."
+      },
+      "agentBotApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your agent bot token in **Settings → Agent Bots**. Agent bot tokens can access only bot-permitted APIs."
+      },
+      "platformAppApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "The platform token you get from us. Platform app tokens can provision agent bots, accounts, users, and roles."
       }
     },
     "parameters": {
       "account_id": {
+        "in": "path",
         "name": "account_id",
-        "in": "path",
-        "required": true,
         "schema": {
           "type": "integer"
         },
-        "description": "Numeric ID of the account"
-      },
-      "id": {
-        "name": "id",
-        "in": "path",
         "required": true,
-        "schema": {
-          "type": "integer"
-        },
-        "description": "Numeric ID of the resource"
+        "description": "The numeric ID of the account"
       }
     },
     "responses": {
-      "unauthorized": {
-        "description": "Authentication failed \u2013 invalid or missing api_access_token"
-      },
       "not_found": {
         "description": "Resource not found"
       },
+      "unauthorized": {
+        "description": "Authentication failed – invalid or missing api_access_token"
+      },
       "unprocessable": {
-        "description": "Unprocessable entity \u2013 validation errors",
+        "description": "Unprocessable entity – validation errors",
         "content": {
           "application/json": {
             "schema": {
@@ -601,132 +2712,7 @@
       }
     },
     "schemas": {
-      "campaign_analytics": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "campaign_id": {
-            "type": "integer"
-          },
-          "total_sent": {
-            "type": "integer"
-          },
-          "total_delivered": {
-            "type": "integer"
-          },
-          "total_read": {
-            "type": "integer"
-          },
-          "total_failed": {
-            "type": "integer"
-          },
-          "delivery_rate": {
-            "type": "number",
-            "format": "float"
-          },
-          "read_rate": {
-            "type": "number",
-            "format": "float"
-          },
-          "executions": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "execution_id": {
-                  "type": "integer"
-                },
-                "status": {
-                  "type": "string"
-                },
-                "started_at": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "completed_at": {
-                  "type": "string",
-                  "format": "date-time"
-                }
-              }
-            }
-          }
-        }
-      },
-      "campaign_scheduler": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "campaign_id": {
-            "type": "integer"
-          },
-          "schedule_type": {
-            "type": "string",
-            "enum": [
-              "once",
-              "recurring"
-            ]
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "timezone": {
-            "type": "string",
-            "example": "Asia/Riyadh"
-          },
-          "recurrence_pattern": {
-            "type": "string",
-            "example": "weekly"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "campaign_scheduler_create": {
-        "type": "object",
-        "required": [
-          "campaign_id",
-          "schedule_type",
-          "scheduled_at",
-          "timezone"
-        ],
-        "properties": {
-          "campaign_id": {
-            "type": "integer"
-          },
-          "schedule_type": {
-            "type": "string",
-            "enum": [
-              "once",
-              "recurring"
-            ]
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "timezone": {
-            "type": "string",
-            "example": "Asia/Riyadh"
-          },
-          "recurrence_pattern": {
-            "type": "string",
-            "enum": [
-              "daily",
-              "weekly",
-              "monthly"
-            ],
-            "description": "Required when schedule_type is recurring"
-          }
-        }
-      },
-      "campaign_contact_list": {
+      "whatsapp_flow": {
         "type": "object",
         "properties": {
           "id": {
@@ -735,36 +2721,61 @@
           "name": {
             "type": "string"
           },
-          "description": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "deprecated",
+              "blocked"
+            ]
+          },
+          "endpoint_uri": {
             "type": "string"
           },
-          "contacts_count": {
+          "inbox_id": {
             "type": "integer"
           },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "campaign_contact_list_create": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "contacts": {
+          "categories": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "description": "Array of phone numbers or contact IDs"
+            }
+          },
+          "meta_flow_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "whatsapp_flow_create": {
+        "type": "object",
+        "required": [
+          "name",
+          "inbox_id"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "endpoint_uri": {
+            "type": "string"
+          },
+          "inbox_id": {
+            "type": "integer"
+          },
+          "flow_json": {
+            "type": "object",
+            "description": "WhatsApp Flow JSON schema definition"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -828,56 +2839,6 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
-          }
-        }
-      },
-      "whatsapp_template_create": {
-        "type": "object",
-        "required": [
-          "name",
-          "category",
-          "language",
-          "whatsapp_channel_id"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "MARKETING",
-              "UTILITY",
-              "AUTHENTICATION"
-            ]
-          },
-          "language": {
-            "type": "string",
-            "example": "en_US"
-          },
-          "whatsapp_channel_id": {
-            "type": "integer"
-          },
-          "parameter_format": {
-            "type": "string",
-            "enum": [
-              "named",
-              "positional"
-            ],
-            "description": "Variable format style for body placeholders"
-          },
-          "components": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/whatsapp_template_component"
-            }
-          },
-          "variable_mappings": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Map of variable names to contact attribute paths"
           }
         }
       },
@@ -951,732 +2912,53 @@
           }
         }
       },
-      "whatsapp_flow": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "published",
-              "deprecated",
-              "blocked"
-            ]
-          },
-          "endpoint_uri": {
-            "type": "string"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "meta_flow_id": {
-            "type": "string"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "whatsapp_flow_create": {
+      "whatsapp_template_create": {
         "type": "object",
         "required": [
           "name",
-          "inbox_id"
+          "category",
+          "language",
+          "whatsapp_channel_id"
         ],
         "properties": {
           "name": {
-            "type": "string"
-          },
-          "endpoint_uri": {
-            "type": "string"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "flow_json": {
-            "type": "object",
-            "description": "WhatsApp Flow JSON schema definition"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "appointment": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "service_id": {
-            "type": "integer"
-          },
-          "provider_id": {
-            "type": "integer"
-          },
-          "appointment_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "confirmed",
-              "completed",
-              "cancelled",
-              "rescheduled"
-            ]
-          },
-          "notes": {
-            "type": "string"
-          },
-          "cancellation_reason": {
-            "type": "string"
-          },
-          "conversation_id": {
-            "type": "integer"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "appointment_create": {
-        "type": "object",
-        "required": [
-          "contact_id",
-          "service_id",
-          "provider_id",
-          "appointment_at"
-        ],
-        "properties": {
-          "contact_id": {
-            "type": "integer"
-          },
-          "service_id": {
-            "type": "integer"
-          },
-          "provider_id": {
-            "type": "integer"
-          },
-          "appointment_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "notes": {
-            "type": "string"
-          },
-          "conversation_id": {
-            "type": "integer"
-          }
-        }
-      },
-      "appointment_service": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "duration_minutes": {
-            "type": "integer"
-          },
-          "default_price": {
-            "type": "number",
-            "format": "float"
-          },
-          "color": {
-            "type": "string",
-            "example": "#3B82F6"
-          },
-          "is_active": {
-            "type": "boolean"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "appointment_service_create": {
-        "type": "object",
-        "required": [
-          "name",
-          "duration_minutes"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "duration_minutes": {
-            "type": "integer"
-          },
-          "default_price": {
-            "type": "number",
-            "format": "float"
-          },
-          "color": {
-            "type": "string",
-            "example": "#3B82F6"
-          },
-          "is_active": {
-            "type": "boolean",
-            "default": true
-          }
-        }
-      },
-      "provider": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "specialty": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#10B981"
-          },
-          "is_active": {
-            "type": "boolean"
-          },
-          "service_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "provider_create": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "specialty": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#10B981"
-          },
-          "is_active": {
-            "type": "boolean",
-            "default": true
-          },
-          "service_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            },
-            "description": "IDs of services this provider offers"
-          }
-        }
-      },
-      "scheduled_message": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "content": {
-            "type": "string"
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "sent",
-              "cancelled",
-              "failed"
-            ]
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "conversation_id": {
-            "type": "integer"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "template_params": {
-            "type": "object"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "scheduled_message_create": {
-        "type": "object",
-        "required": [
-          "scheduled_at",
-          "inbox_id"
-        ],
-        "properties": {
-          "content": {
-            "type": "string",
-            "description": "Plain text message content"
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "conversation_id": {
-            "type": "integer"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "template_params": {
-            "type": "object",
-            "description": "WhatsApp template parameters if sending a template message"
-          }
-        }
-      },
-      "project": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#6366F1"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "completed",
-              "archived",
-              "on_hold"
-            ]
-          },
-          "deadline": {
-            "type": "string",
-            "format": "date"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "company_id": {
-            "type": "integer"
-          },
-          "tasks_count": {
-            "type": "integer"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "project_create": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#6366F1"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "completed",
-              "archived",
-              "on_hold"
-            ]
-          },
-          "deadline": {
-            "type": "string",
-            "format": "date"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "company_id": {
-            "type": "integer"
-          }
-        }
-      },
-      "project_task": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "project_id": {
-            "type": "integer"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "todo",
-              "in_progress",
-              "done"
-            ]
-          },
-          "assignee_id": {
-            "type": "integer"
-          },
-          "due_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "project_task_create": {
-        "type": "object",
-        "required": [
-          "title"
-        ],
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "todo",
-              "in_progress",
-              "done"
-            ],
-            "default": "todo"
-          },
-          "assignee_id": {
-            "type": "integer"
-          },
-          "due_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "internal_channel": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "channel_type": {
-            "type": "string",
-            "enum": [
-              "public",
-              "private",
-              "direct"
-            ]
-          },
-          "member_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "internal_channel_create": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "channel_type": {
-            "type": "string",
-            "enum": [
-              "public",
-              "private",
-              "direct"
-            ],
-            "default": "public"
-          },
-          "member_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          }
-        }
-      },
-      "internal_channel_message": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "channel_id": {
-            "type": "integer"
-          },
-          "content": {
-            "type": "string"
-          },
-          "author_id": {
-            "type": "integer"
-          },
-          "pinned": {
-            "type": "boolean"
-          },
-          "attachments": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "customer_pulse_entry": {
-        "type": "object",
-        "properties": {
-          "conversation_id": {
-            "type": "integer"
-          },
-          "sentiment": {
-            "type": "string",
-            "enum": [
-              "positive",
-              "neutral",
-              "negative"
-            ]
-          },
-          "score": {
-            "type": "number",
-            "format": "float"
-          },
-          "analyzed_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "agent_id": {
-            "type": "integer"
-          }
-        }
-      },
-      "customer_pulse_summary": {
-        "type": "object",
-        "properties": {
-          "total_analyzed": {
-            "type": "integer"
-          },
-          "positive_count": {
-            "type": "integer"
-          },
-          "neutral_count": {
-            "type": "integer"
-          },
-          "negative_count": {
-            "type": "integer"
-          },
-          "positive_percentage": {
-            "type": "number",
-            "format": "float"
-          },
-          "neutral_percentage": {
-            "type": "number",
-            "format": "float"
-          },
-          "negative_percentage": {
-            "type": "number",
-            "format": "float"
-          },
-          "average_score": {
-            "type": "number",
-            "format": "float"
-          }
-        }
-      },
-      "outbound_report_timeseries": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "timestamp": {
-                  "type": "integer"
-                },
-                "sent": {
-                  "type": "integer"
-                },
-                "delivered": {
-                  "type": "integer"
-                },
-                "read": {
-                  "type": "integer"
-                },
-                "failed": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        }
-      },
-      "outbound_report_summary": {
-        "type": "object",
-        "properties": {
-          "total_sent": {
-            "type": "integer"
-          },
-          "total_delivered": {
-            "type": "integer"
-          },
-          "total_read": {
-            "type": "integer"
-          },
-          "total_failed": {
-            "type": "integer"
-          },
-          "delivery_rate": {
-            "type": "number",
-            "format": "float"
-          },
-          "read_rate": {
-            "type": "number",
-            "format": "float"
-          }
-        }
-      },
-      "template_performance": {
-        "type": "object",
-        "properties": {
-          "template_name": {
-            "type": "string"
-          },
-          "language": {
             "type": "string"
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "MARKETING",
+              "UTILITY",
+              "AUTHENTICATION"
+            ]
           },
-          "total_sent": {
+          "language": {
+            "type": "string",
+            "example": "en_US"
+          },
+          "whatsapp_channel_id": {
             "type": "integer"
           },
-          "total_delivered": {
-            "type": "integer"
+          "parameter_format": {
+            "type": "string",
+            "enum": [
+              "named",
+              "positional"
+            ],
+            "description": "Variable format style for body placeholders"
           },
-          "total_read": {
-            "type": "integer"
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/whatsapp_template_component"
+            }
           },
-          "total_failed": {
-            "type": "integer"
-          },
-          "delivery_rate": {
-            "type": "number",
-            "format": "float"
-          },
-          "read_rate": {
-            "type": "number",
-            "format": "float"
+          "variable_mappings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Map of variable names to contact attribute paths"
           }
         }
       }

@@ -1,0 +1,140 @@
+---
+title: Pricing
+description: Developer plans and WhatsApp message prices. One rule for every plan - price = all our costs + 5%.
+sidebarTitle: Pricing
+---
+
+## Plans
+
+|  | Developer Free | Developer Pro |
+|---|---|---|
+| Monthly fee | BHD 0 | BHD 9 |
+| Channels in the API and MCP | All connected channels | All connected channels |
+| WhatsApp numbers | 1 | 3 included, extra numbers BHD 3/month each |
+| Seats | 1 | 3 |
+| [Client connect links](/developers/client-connect-links) | No | Yes |
+| Who pays Meta | Your own card, always | Your own card, **or** Voxys pays Meta for you |
+| MCP server and API access | Included | Included |
+| Message price | The rule below | The rule below |
+
+Developer Free needs no card to sign up. Business plans keep their own features; their WhatsApp messages follow the same price rule.
+
+## The price rule
+
+> **Price = all our costs + 5%.**
+
+Our costs are Meta's list rate (in USD) converted at the Bahraini dinar peg, plus 10% Bahrain VAT and the foreign-currency fee of the card we pay Meta with.
+
+```text
+cost_bhd  = meta_rate_usd × 0.376 × (1 + VAT) × (1 + CARD_FX)     VAT = 0.10, CARD_FX = 0.0375
+price_bhd = cost_bhd × 1.05                                        rounded up to 0.0001 BHD
+```
+
+Prices are in BHD and charged from your [wallet](/developers/wallet) per **delivered** message.
+
+### When you pay Meta with your own card
+
+On Developer Free, and on Developer Pro with "My own card", Meta charges your card directly for its rate plus VAT. We charge a **platform fee only**:
+
+```text
+platform_fee_bhd = meta_rate_usd × 0.376 × 0.05                    rounded up to 0.0001 BHD
+```
+
+No VAT or card fee is added to the platform fee: those are between you and Meta.
+
+### What is and is not in the price
+
+- **Rate card**: Meta's USD list rates effective 1 October 2026. When Meta publishes a new card, prices change on its effective date.
+- **Volume tiers are ignored.** Meta's volume discounts on utility and authentication do not change the price: the list rate is the basis.
+- **Service messages** (your free-form replies inside the 24-hour window) are free for the first 1,000 per number per month. Past that they are charged at the service price below.
+- **Card top-ups** carry the payment gateway's fee (about 4%) on its own line at checkout. Bank transfer top-ups are free. The fee is never folded into message prices.
+- **Instagram, Messenger, Telegram, email and SMS**: Meta charges no per-message fee for Instagram and Messenger, so there is no 5% there.
+
+## Price table
+
+BHD per delivered message, from Meta's USD list rates effective 2026-10-01.
+
+- **Marketing, Utility, Authentication, Service**: what your wallet is charged when **Voxys pays Meta** (cost + 5%).
+- **Fee** columns: the platform fee when **you pay Meta with your own card** (5% of Meta's list rate in BHD).
+- A dash means Meta does not sell that category in the market.
+
+Authentication-international rates (where Meta charges them) follow the same formula.
+
+| Market | Marketing | Utility | Authentication | Service | Fee: marketing | Fee: utility |
+|---|---:|---:|---:|---:|---:|---:|
+| Argentina | 0.0279 | 0.0118 | 0.0118 | 0.0118 | 0.0012 | 0.0005 |
+| Bangladesh | 0.0330 | 0.0017 | 0.0017 | 0.0017 | 0.0014 | 0.0001 |
+| Brazil | 0.0282 | 0.0031 | 0.0031 | 0.0031 | 0.0012 | 0.0002 |
+| Chile | 0.0401 | 0.0091 | 0.0091 | 0.0091 | 0.0017 | 0.0004 |
+| Colombia | 0.0057 | 0.0004 | 0.0004 | 0.0004 | 0.0003 | 0.0001 |
+| Egypt | 0.0291 | 0.0017 | 0.0017 | 0.0017 | 0.0013 | 0.0001 |
+| France | 0.0388 | 0.0136 | 0.0136 | 0.0136 | 0.0017 | 0.0006 |
+| Germany | 0.0616 | 0.0248 | 0.0248 | 0.0248 | 0.0026 | 0.0011 |
+| Hong Kong | 0.0330 | 0.0118 | 0.0118 | 0.0118 | 0.0014 | 0.0005 |
+| Hungary | 0.0388 | 0.0158 | 0.0158 | 0.0158 | 0.0017 | 0.0007 |
+| India | 0.0054 | 0.0007 | 0.0007 | 0.0007 | 0.0003 | 0.0001 |
+| Indonesia | 0.0186 | 0.0113 | 0.0113 | 0.0113 | 0.0008 | 0.0005 |
+| Iraq | 0.0154 | 0.0036 | 0.0036 | 0.0036 | 0.0007 | 0.0002 |
+| Israel | 0.0160 | 0.0024 | 0.0024 | 0.0024 | 0.0007 | 0.0001 |
+| Italy | 0.0359 | 0.0136 | 0.0136 | 0.0136 | 0.0015 | 0.0006 |
+| Kazakhstan | 0.0273 | 0.0082 | 0.0082 | 0.0082 | 0.0012 | 0.0004 |
+| Kuwait | 0.0357 | 0.0199 | 0.0199 | 0.0199 | 0.0015 | 0.0009 |
+| Malaysia | 0.0388 | 0.0064 | 0.0064 | 0.0064 | 0.0017 | 0.0003 |
+| Mexico | 0.0179 | 0.0039 | 0.0039 | 0.0039 | 0.0008 | 0.0002 |
+| Morocco | 0.0187 | 0.0104 | 0.0104 | 0.0104 | 0.0008 | 0.0005 |
+| Netherlands | 0.0720 | 0.0226 | 0.0226 | 0.0226 | 0.0031 | 0.0010 |
+| Nepal | 0.0330 | 0.0016 | 0.0016 | 0.0016 | 0.0014 | 0.0001 |
+| Nigeria | 0.0233 | 0.0031 | 0.0031 | 0.0031 | 0.0010 | 0.0002 |
+| Oman | 0.0154 | 0.0112 | 0.0112 | 0.0112 | 0.0007 | 0.0005 |
+| Pakistan | 0.0214 | 0.0068 | 0.0068 | 0.0068 | 0.0009 | 0.0003 |
+| Peru | 0.0317 | 0.0136 | 0.0136 | 0.0136 | 0.0014 | 0.0006 |
+| Poland | 0.0165 | 0.0055 | 0.0055 | 0.0055 | 0.0007 | 0.0003 |
+| Qatar | 0.0154 | 0.0055 | 0.0055 | 0.0055 | 0.0007 | 0.0003 |
+| Romania | 0.0388 | 0.0131 | 0.0131 | 0.0131 | 0.0017 | 0.0006 |
+| Russia | 0.0362 | 0.0181 | 0.0181 | 0.0181 | 0.0016 | 0.0008 |
+| Saudi Arabia | 0.0260 | 0.0049 | 0.0049 | 0.0049 | 0.0011 | 0.0003 |
+| Singapore | 0.0330 | 0.0073 | 0.0073 | 0.0073 | 0.0014 | 0.0004 |
+| South Africa | 0.0171 | 0.0043 | 0.0043 | 0.0043 | 0.0008 | 0.0002 |
+| Spain | 0.0319 | 0.0091 | 0.0091 | 0.0091 | 0.0014 | 0.0004 |
+| Sri Lanka | 0.0330 | 0.0010 | 0.0010 | 0.0010 | 0.0014 | 0.0001 |
+| Turkey | 0.0050 | 0.0005 | 0.0005 | 0.0005 | 0.0003 | 0.0001 |
+| Ukraine | 0.0388 | 0.0135 | 0.0135 | 0.0135 | 0.0017 | 0.0006 |
+| United Arab Emirates | 0.0260 | 0.0071 | 0.0071 | 0.0071 | 0.0011 | 0.0003 |
+| United Kingdom | 0.0287 | 0.0100 | 0.0100 | 0.0100 | 0.0012 | 0.0005 |
+| North America | 0.0113 | 0.0016 | 0.0016 | 0.0016 | 0.0005 | 0.0001 |
+| Rest of Africa | 0.0102 | 0.0019 | 0.0019 | 0.0019 | 0.0005 | 0.0001 |
+| Rest of Asia Pacific | 0.0380 | 0.0051 | 0.0051 | 0.0051 | 0.0016 | 0.0003 |
+| Rest of Central & Eastern Europe | 0.0388 | 0.0096 | 0.0096 | 0.0096 | 0.0017 | 0.0004 |
+| Rest of Latin America | 0.0334 | 0.0051 | 0.0051 | 0.0051 | 0.0014 | 0.0003 |
+| Rest of Middle East | 0.0177 | 0.0042 | 0.0042 | 0.0042 | 0.0008 | 0.0002 |
+| Rest of Western Europe | 0.0267 | 0.0078 | 0.0078 | 0.0078 | 0.0012 | 0.0004 |
+| Other | 0.0273 | 0.0035 | 0.0035 | 0.0035 | 0.0012 | 0.0002 |
+
+<Note>
+Developer home shows this table for the markets you actually send to, with the same numbers. The wallet ledger records each charge at this price.
+</Note>
+
+### Worked example: Bahrain
+
+Bahrain is priced in Meta's **Rest of Middle East** market. Marketing list rate: USD 0.0392.
+
+```text
+0.0392 × 0.376 = 0.01473920 BHD          Meta's rate in BHD
+         × 1.10 = 0.01621312             + 10% VAT
+       × 1.0375 = 0.01682111             + 3.75% card FX
+         × 1.05 = 0.01766217             + 5%
+      round up  = 0.0177 BHD per delivered marketing message
+```
+
+With your own card, the platform fee is `0.01473920 × 0.05 = 0.00073696`, rounded up to **0.0008 BHD**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Wallet" icon="wallet" href="/developers/wallet">
+    Holds, auto top-up and who pays Meta.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/developers/quickstart">
+    Send your first message in 10 minutes.
+  </Card>
+</CardGroup>

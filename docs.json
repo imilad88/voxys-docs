@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "name": "Voxys Connect Developer Docs",
-  "description": "Official developer documentation for Voxys Connect - the omnichannel CPaaS platform for MENA businesses. Learn about our APIs and integrations.",
+  "description": "Developer documentation of Voxys Connect: send messages on every channel, receive events, and work with contacts, orders, bookings and apps.",
   "logo": {
     "dark": "/logo/dark.png",
     "light": "/logo/light.png"
@@ -37,6 +37,41 @@
         ]
       },
       {
+        "anchor": "Developers",
+        "icon": "code",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "developers/quickstart",
+              "developers/authentication"
+            ]
+          },
+          {
+            "group": "Messaging API",
+            "pages": [
+              "developers/outbound-messages",
+              "developers/webhooks"
+            ]
+          },
+          {
+            "group": "AI agents",
+            "pages": [
+              "developers/mcp",
+              "developers/agent-skill"
+            ]
+          },
+          {
+            "group": "Plans and billing",
+            "pages": [
+              "developers/pricing",
+              "developers/wallet",
+              "developers/client-connect-links"
+            ]
+          }
+        ]
+      },
+      {
         "anchor": "API Reference",
         "icon": "square-terminal",
         "pages": [],
@@ -49,157 +84,87 @@
             ]
           },
           {
-            "group": "Application APIs",
-            "description": "APIs for managing application aspects of Voxys Connect",
-            "includeTags": [
-              "Agents",
-              "Automation Rule",
-              "Account AgentBots",
-              "Canned Responses",
-              "Contact Labels",
-              "Contacts",
-              "Conversation Assignments",
-              "Conversation Labels",
-              "Conversations",
-              "Custom Attributes",
-              "Custom Filters",
-              "Help Center",
-              "Inboxes",
-              "Integrations",
-              "Messages",
-              "Profile",
-              "Reports",
-              "Teams",
-              "Webhooks"
-            ],
+            "group": "Conversations and team",
             "openapi": "/api-reference/application_swagger.json"
           },
           {
-            "group": "Client APIs",
-            "description": "APIs for client applications",
-            "includeTags": [
-              "Contacts API",
-              "Conversations API",
-              "Messages API"
-            ],
+            "group": "Website and app chat",
             "openapi": "/api-reference/client_swagger.json"
           },
           {
-            "group": "Other APIs",
-            "description": "Additional APIs",
-            "includeTags": [
-              "CSAT Survey Page"
-            ],
-            "openapi": "/api-reference/other_swagger.json"
+            "group": "Sending messages",
+            "openapi": "/api-reference/voxys_messaging_swagger.json"
           },
           {
-            "group": "CRM APIs",
-            "description": "Leads, companies, pipelines, tasks, and conversation CRM",
-            "includeTags": [
-              "Leads",
-              "Companies",
-              "Pipelines",
-              "Follow-up Tasks",
-              "Conversation CRM"
-            ],
-            "openapi": "/api-reference/voxys_crm_swagger.json"
-          },
-          {
-            "group": "Campaigns & Messaging",
-            "description": "Campaign management, scheduling, audience, and outbound reports",
-            "includeTags": [
-              "Campaigns Extended",
-              "Scheduled Messages",
-              "Outbound Reports"
-            ],
-            "openapi": "/api-reference/voxys_campaigns_swagger.json"
-          },
-          {
-            "group": "WhatsApp APIs",
-            "description": "WhatsApp templates, flows, and catalogs",
-            "includeTags": [
-              "WhatsApp Templates",
-              "WhatsApp Flows"
-            ],
+            "group": "WhatsApp",
             "openapi": "/api-reference/voxys_whatsapp_swagger.json"
           },
           {
+            "group": "Campaigns",
+            "openapi": "/api-reference/voxys_campaigns_swagger.json"
+          },
+          {
+            "group": "CRM",
+            "openapi": "/api-reference/voxys_crm_swagger.json"
+          },
+          {
+            "group": "Apps",
+            "openapi": "/api-reference/voxys_apps_swagger.json",
+            "pages": [
+              "api-reference/apps-guide"
+            ]
+          },
+          {
             "group": "Appointments",
-            "description": "Appointment booking, services, providers, and reminders",
-            "includeTags": [
-              "Appointments",
-              "Appointment Services",
-              "Providers"
-            ],
             "openapi": "/api-reference/voxys_appointments_swagger.json"
           },
           {
-            "group": "Projects & Collaboration",
-            "description": "Project management and internal team channels",
-            "includeTags": [
-              "Projects",
-              "Internal Channels"
-            ],
+            "group": "Projects",
             "openapi": "/api-reference/voxys_projects_swagger.json"
           },
           {
-            "group": "AI & Analytics",
-            "description": "Customer sentiment analysis and leads reporting",
-            "includeTags": [
-              "Customer Pulse",
-              "Leads Reports"
-            ],
-            "openapi": "/api-reference/voxys_analytics_swagger.json"
+            "group": "Team chat",
+            "openapi": "/api-reference/voxys_team_chat_swagger.json"
           },
           {
-            "group": "Proactive Messaging",
-            "description": "Proactive message log, failure alerts, and on-demand fire",
-            "includeTags": [
-              "Proactive Messaging"
-            ],
-            "openapi": "/api-reference/voxys_proactive_swagger.json"
-          },
-          {
-            "group": "Odoo CRM",
-            "description": "Connect Odoo, map fields, sync, and view orders/invoices",
-            "includeTags": [
-              "Odoo CRM"
-            ],
-            "openapi": "/api-reference/voxys_odoo_swagger.json"
-          },
-          {
-            "group": "Catalog & Products",
-            "description": "Product catalogs, store sync, and WhatsApp/Meta publishing",
-            "includeTags": [
-              "Catalog & Products"
-            ],
-            "openapi": "/api-reference/voxys_catalog_swagger.json"
-          },
-          {
-            "group": "Chatbot Flows",
-            "description": "Flow builder, AI builder, playground, executions",
-            "includeTags": [
-              "Chatbot Flows"
-            ],
+            "group": "Bot flows",
             "openapi": "/api-reference/voxys_flows_swagger.json"
           },
           {
-            "group": "Commerce",
-            "description": "Checkout settings, multi-store orders, and store connectors",
-            "includeTags": [
-              "Commerce Checkout",
-              "Commerce Orders",
-              "Store Connectors"
-            ],
+            "group": "AI",
+            "openapi": "/api-reference/voxys_ai_swagger.json"
+          },
+          {
+            "group": "Catalog, stores and orders",
             "openapi": "/api-reference/voxys_commerce_swagger.json"
           },
           {
-            "group": "FHIR Healthcare",
-            "description": "FHIR connection, providers, and appointment slots",
-            "includeTags": [
-              "FHIR Healthcare"
-            ],
-            "openapi": "/api-reference/voxys_fhir_swagger.json"
+            "group": "Business systems",
+            "openapi": "/api-reference/voxys_connectors_swagger.json"
+          },
+          {
+            "group": "Calls and phone system",
+            "openapi": "/api-reference/voxys_voice_swagger.json"
+          },
+          {
+            "group": "Reports",
+            "openapi": "/api-reference/voxys_reports_swagger.json"
+          },
+          {
+            "group": "Developer account",
+            "openapi": "/api-reference/voxys_developer_swagger.json"
+          },
+          {
+            "group": "Billing",
+            "openapi": "/api-reference/voxys_billing_swagger.json"
+          },
+          {
+            "group": "Your own brand",
+            "openapi": "/api-reference/voxys_brand_swagger.json"
+          },
+          {
+            "group": "Platform",
+            "openapi": "/api-reference/voxys_platform_swagger.json"
           }
         ]
       }
@@ -210,5 +175,335 @@
       "twitter": "https://twitter.com/voxysai",
       "linkedin": "https://www.linkedin.com/company/voxysai"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/guides/:slug*",
+      "destination": "https://docs.voxys.ai/hc/voxys-help/en"
+    },
+    {
+      "source": "/commerce-products-and-settings-spec",
+      "destination": "/introduction"
+    },
+    {
+      "source": "/api-reference/account-agentbots/:slug*",
+      "destination": "/api-reference/agent-bots/:slug*"
+    },
+    {
+      "source": "/api-reference/agentbots/:slug*",
+      "destination": "/api-reference/platform-agent-bots/:slug*"
+    },
+    {
+      "source": "/api-reference/automation-rule/:slug*",
+      "destination": "/api-reference/automation-rules/:slug*"
+    },
+    {
+      "source": "/api-reference/conversation/:slug*",
+      "destination": "/api-reference/conversations/:slug*"
+    },
+    {
+      "source": "/api-reference/saml-settings/:slug*",
+      "destination": "/api-reference/single-sign-on/:slug*"
+    },
+    {
+      "source": "/api-reference/panel-layouts/:slug*",
+      "destination": "/api-reference/conversation-side-panel/:slug*"
+    },
+    {
+      "source": "/api-reference/whatsapp-connection-statuses/:slug*",
+      "destination": "/api-reference/whatsapp-connection/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-hooks/:slug*",
+      "destination": "/api-reference/integrations/:slug*"
+    },
+    {
+      "source": "/api-reference/consent-events/:slug*",
+      "destination": "/api-reference/do-not-contact-list/:slug*"
+    },
+    {
+      "source": "/api-reference/compliance-settings/:slug*",
+      "destination": "/api-reference/stop-words/:slug*"
+    },
+    {
+      "source": "/api-reference/campaigns-extended/:slug*",
+      "destination": "/api-reference/contact-lists/:slug*"
+    },
+    {
+      "source": "/api-reference/campaign-contact-lists/:slug*",
+      "destination": "/api-reference/contact-lists/:slug*"
+    },
+    {
+      "source": "/api-reference/campaign-scheduler/:slug*",
+      "destination": "/api-reference/campaign-schedule/:slug*"
+    },
+    {
+      "source": "/api-reference/campaign-analytics/:slug*",
+      "destination": "/api-reference/campaign-results/:slug*"
+    },
+    {
+      "source": "/api-reference/leads-assignment-rules/:slug*",
+      "destination": "/api-reference/lead-assignment-rules/:slug*"
+    },
+    {
+      "source": "/api-reference/funnels-cards/:slug*",
+      "destination": "/api-reference/deals/:slug*"
+    },
+    {
+      "source": "/api-reference/funnels-stage-rules/:slug*",
+      "destination": "/api-reference/stage-rules/:slug*"
+    },
+    {
+      "source": "/api-reference/item-templates/:slug*",
+      "destination": "/api-reference/pipeline-item-templates/:slug*"
+    },
+    {
+      "source": "/api-reference/funnels-card-imports/:slug*",
+      "destination": "/api-reference/deal-imports/:slug*"
+    },
+    {
+      "source": "/api-reference/funnels-bulk-messages/:slug*",
+      "destination": "/api-reference/pipeline-messages/:slug*"
+    },
+    {
+      "source": "/api-reference/funnels-analytics/:slug*",
+      "destination": "/api-reference/pipeline-analytics/:slug*"
+    },
+    {
+      "source": "/api-reference/follow-up-tasks/:slug*",
+      "destination": "/api-reference/activities/:slug*"
+    },
+    {
+      "source": "/api-reference/crm-bulk-operations/:slug*",
+      "destination": "/api-reference/bulk-operations/:slug*"
+    },
+    {
+      "source": "/api-reference/projects-tasks/:slug*",
+      "destination": "/api-reference/project-tasks/:slug*"
+    },
+    {
+      "source": "/api-reference/projects-milestones/:slug*",
+      "destination": "/api-reference/project-milestones/:slug*"
+    },
+    {
+      "source": "/api-reference/projects-discussions/:slug*",
+      "destination": "/api-reference/project-discussions/:slug*"
+    },
+    {
+      "source": "/api-reference/projects-members/:slug*",
+      "destination": "/api-reference/project-members/:slug*"
+    },
+    {
+      "source": "/api-reference/projects-conversations/:slug*",
+      "destination": "/api-reference/project-conversations/:slug*"
+    },
+    {
+      "source": "/api-reference/projects-activities/:slug*",
+      "destination": "/api-reference/project-activity/:slug*"
+    },
+    {
+      "source": "/api-reference/internal-channels/:slug*",
+      "destination": "/api-reference/channels/:slug*"
+    },
+    {
+      "source": "/api-reference/internal-channel-categories/:slug*",
+      "destination": "/api-reference/channel-categories/:slug*"
+    },
+    {
+      "source": "/api-reference/internal-chat/:slug*",
+      "destination": "/api-reference/links-in-team-chat/:slug*"
+    },
+    {
+      "source": "/api-reference/chatbot-flows/:slug*",
+      "destination": "/api-reference/bot-flows/:slug*"
+    },
+    {
+      "source": "/api-reference/captain-memories/:slug*",
+      "destination": "/api-reference/customer-facts/:slug*"
+    },
+    {
+      "source": "/api-reference/captain-reply-helpers/:slug*",
+      "destination": "/api-reference/reply-helpers/:slug*"
+    },
+    {
+      "source": "/api-reference/captain-classifications/:slug*",
+      "destination": "/api-reference/label-suggestions/:slug*"
+    },
+    {
+      "source": "/api-reference/captain-task-states/:slug*",
+      "destination": "/api-reference/conversation-memory/:slug*"
+    },
+    {
+      "source": "/api-reference/captain-customer-tools/:slug*",
+      "destination": "/api-reference/actions-for-customers/:slug*"
+    },
+    {
+      "source": "/api-reference/captain-tool-approvals/:slug*",
+      "destination": "/api-reference/action-approvals/:slug*"
+    },
+    {
+      "source": "/api-reference/captain-tool-policies/:slug*",
+      "destination": "/api-reference/action-rules/:slug*"
+    },
+    {
+      "source": "/api-reference/captain-runtime-settings/:slug*",
+      "destination": "/api-reference/assistant-settings/:slug*"
+    },
+    {
+      "source": "/api-reference/captain-runtime-metrics/:slug*",
+      "destination": "/api-reference/assistant-health/:slug*"
+    },
+    {
+      "source": "/api-reference/captain-golden-cases/:slug*",
+      "destination": "/api-reference/test-questions/:slug*"
+    },
+    {
+      "source": "/api-reference/operator-assistant/:slug*",
+      "destination": "/api-reference/team-assistant/:slug*"
+    },
+    {
+      "source": "/api-reference/ai-apps/:slug*",
+      "destination": "/api-reference/connected-ai-apps/:slug*"
+    },
+    {
+      "source": "/api-reference/catalog-products/:slug*",
+      "destination": "/api-reference/products/:slug*"
+    },
+    {
+      "source": "/api-reference/menu-modifier-groups/:slug*",
+      "destination": "/api-reference/menu-options/:slug*"
+    },
+    {
+      "source": "/api-reference/store-connectors/:slug*",
+      "destination": "/api-reference/store-connections/:slug*"
+    },
+    {
+      "source": "/api-reference/commerce-checkout/:slug*",
+      "destination": "/api-reference/checkout-settings/:slug*"
+    },
+    {
+      "source": "/api-reference/commerce-orders/:slug*",
+      "destination": "/api-reference/orders/:slug*"
+    },
+    {
+      "source": "/api-reference/account-money/:slug*",
+      "destination": "/api-reference/currency-and-payment-methods/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-merchant-payments/:slug*",
+      "destination": "/api-reference/payment-companies/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-delivery-providers/:slug*",
+      "destination": "/api-reference/delivery-companies/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-salla/:slug*",
+      "destination": "/api-reference/store-connections/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-zid/:slug*",
+      "destination": "/api-reference/store-connections/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-woocommerce/:slug*",
+      "destination": "/api-reference/store-connections/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-magento/:slug*",
+      "destination": "/api-reference/store-connections/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-demandware/:slug*",
+      "destination": "/api-reference/store-connections/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-foodics/:slug*",
+      "destination": "/api-reference/store-connections/:slug*"
+    },
+    {
+      "source": "/api-reference/odoo-crm/:slug*",
+      "destination": "/api-reference/odoo/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-crm-sync/:slug*",
+      "destination": "/api-reference/crm-systems/:slug*"
+    },
+    {
+      "source": "/api-reference/fhir-healthcare/:slug*",
+      "destination": "/api-reference/clinics-fhir/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-snapos/:slug*",
+      "destination": "/api-reference/snapos/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-five9/:slug*",
+      "destination": "/api-reference/five9/:slug*"
+    },
+    {
+      "source": "/api-reference/integrations-five9-agent/:slug*",
+      "destination": "/api-reference/five9-agent/:slug*"
+    },
+    {
+      "source": "/api-reference/sip-trunks/:slug*",
+      "destination": "/api-reference/phone-lines-sip/:slug*"
+    },
+    {
+      "source": "/api-reference/voice-engine/:slug*",
+      "destination": "/api-reference/phone-system/:slug*"
+    },
+    {
+      "source": "/api-reference/report-visibilities/:slug*",
+      "destination": "/api-reference/who-sees-reports/:slug*"
+    },
+    {
+      "source": "/api-reference/billings/:slug*",
+      "destination": "/api-reference/plan-and-usage/:slug*"
+    },
+    {
+      "source": "/api-reference/billing-summaries/:slug*",
+      "destination": "/api-reference/plan-and-usage/:slug*"
+    },
+    {
+      "source": "/api-reference/billing-catalogs/:slug*",
+      "destination": "/api-reference/plans-and-prices/:slug*"
+    },
+    {
+      "source": "/api-reference/billing-quotes/:slug*",
+      "destination": "/api-reference/plans-and-prices/:slug*"
+    },
+    {
+      "source": "/api-reference/billing-checkouts/:slug*",
+      "destination": "/api-reference/checkout/:slug*"
+    },
+    {
+      "source": "/api-reference/billing-invoices/:slug*",
+      "destination": "/api-reference/invoices/:slug*"
+    },
+    {
+      "source": "/api-reference/billing-payment-methods/:slug*",
+      "destination": "/api-reference/payment-methods/:slug*"
+    },
+    {
+      "source": "/api-reference/billing-profiles/:slug*",
+      "destination": "/api-reference/billing-details/:slug*"
+    },
+    {
+      "source": "/api-reference/billing-subscriptions/:slug*",
+      "destination": "/api-reference/subscription/:slug*"
+    },
+    {
+      "source": "/api-reference/white-label/:slug*",
+      "destination": "/api-reference/brand-and-domains/:slug*"
+    },
+    {
+      "source": "/api-reference/business-identities/:slug*",
+      "destination": "/api-reference/business-details/:slug*"
+    },
+    {
+      "source": "/api-reference/developer/:slug*",
+      "destination": "/api-reference/developer-plan-and-wallet/:slug*"
+    }
+  ]
 }

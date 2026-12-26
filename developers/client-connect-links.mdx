@@ -1,0 +1,101 @@
+---
+title: Client connect links
+description: Developer Pro - send a client a link to connect their own WhatsApp number to your account, without a Voxys login.
+sidebarTitle: Client connect links
+---
+
+Building for clients? On **Developer Pro**, you don't need your client's Facebook login or a screen-share. Send them a connect link: they finish Meta's sign-up on their own, and their number appears in your account as an inbox named after them.
+
+## How it works
+
+<Steps>
+  <Step title="Add the client">
+    Open **Developer › Clients** and choose **Add client**: name (required) and email.
+  </Step>
+  <Step title="Create a connect link">
+    Choose **Create connect link** and copy the link. It is **shown once** and is valid for **7 days**. Creating a new link cancels the client's previous unused link.
+  </Step>
+  <Step title="The client connects">
+    Your client opens the link. No Voxys account or login is needed.
+  </Step>
+  <Step title="The number lands in your account">
+    The client's number becomes a WhatsApp inbox in your account, named after the client, ready for the API, webhooks and MCP.
+  </Step>
+</Steps>
+
+## What the client sees
+
+A page titled **"Your Account Name asks you to connect your WhatsApp number"**. It explains that they will sign in with Facebook and that **your account** (not Voxys) will be able to send and receive messages for the WhatsApp account they choose. They then complete Meta's Embedded Signup: pick or create their business, their messaging account and their phone number, and add a payment method when Meta's window asks for one.
+
+When it is done, the page shows a confirmation. There is no dashboard to return to: the client is finished.
+
+## Status of a link
+
+The Clients page shows the latest link's status:
+
+| Status | Meaning |
+|---|---|
+| Link sent, valid until … | Created, not opened yet. |
+| Your client opened the link | The client is on the connect page. Once opened, they have 30 minutes to finish. |
+| Your client is connecting | Meta's sign-up is in progress. |
+| Connected | The number is an inbox in your account. The client row shows its number. |
+| The last connection attempt failed | Create a new link and send it again. |
+| Link revoked | You revoked it. |
+| Link expired | 7 days passed without use. |
+
+**Revoke link** cancels a link that has not been used. A client who is already connected cannot get a new link.
+
+## Rules
+
+- **Developer Pro only**, administrators only.
+- **One messaging account per client.** Each client connects their own.
+- Connected numbers count towards your plan's numbers (3 included, extra BHD 3/month each). When you are at your limit, the connection is refused.
+- Numbers already used with another provider can be added without moving them. WhatsApp Business app coexistence numbers are not supported for client links yet.
+- Each client's number is its own inbox, so its usage shows on its own line.
+- Who pays Meta follows your account's [payment setup](/developers/wallet#who-pays-meta).
+- Deleting a client removes the client and its links; the connected inbox stays in your account.
+
+## API
+
+Administrators of a Developer Pro account can manage clients and links through the API. Other plans get `403`.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/accounts/{account_id}/developer/clients` | List clients with their inbox and latest link |
+| `POST /api/v1/accounts/{account_id}/developer/clients` | Add a client: `{ "name", "email" }` |
+| `DELETE /api/v1/accounts/{account_id}/developer/clients/{id}` | Delete a client |
+| `POST /api/v1/accounts/{account_id}/developer/clients/{client_id}/connect_links` | Create a link |
+| `DELETE /api/v1/accounts/{account_id}/developer/clients/{client_id}/connect_links/{id}` | Revoke a link |
+
+```bash
+curl -X POST https://connect.voxys.ai/api/v1/accounts/{account_id}/developer/clients/9/connect_links \
+  -H "Authorization: Bearer $VOXYS_API_KEY"
+```
+
+```json
+{
+  "id": 31,
+  "url": "https://connect.voxys.ai/hub/connect#k3J9...",
+  "expires_at": "2026-12-08T09:30:00Z"
+}
+```
+
+The `url` is returned only in this response; send it to your client. A client that is already connected returns `422`.
+
+`GET .../developer/clients` returns:
+
+```json
+{
+  "payload": [
+    {
+      "id": 9,
+      "name": "Laundry Express",
+      "email": "owner@laundry.example",
+      "inbox": { "id": 44, "name": "Laundry Express", "phone_number": "+97336111111" },
+      "latest_link": { "id": 31, "status": "imported", "expires_at": "2026-12-08T09:30:00Z" }
+    }
+  ]
+}
+```
+
+`latest_link.status` is one of `created`, `opened`, `authorizing`, `completed`, `imported` (connected), `failed`, `cancelled` (revoked) or `expired`.

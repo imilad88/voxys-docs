@@ -1,52 +1,42 @@
 ---
-title: Introduction to Voxys Connect APIs
-description: Learn how to use Voxys Connect APIs to build integrations, customize chat experiences, and automate workflows.
+title: About this API reference
+description: How the endpoints are grouped, which token each group needs, and what to expect from answers, lists and errors.
 sidebarTitle: Introduction
 ---
 
-Welcome to the Voxys Connect API documentation. Whether you're building custom workflows for your support team, integrating Voxys Connect into your product, or automating WhatsApp messaging, our APIs provide the flexibility and power you need.
+The pages here are made from the product itself and describe the version that is live today.
 
-## Application APIs
+## Which token for which endpoints
 
-Core APIs for managing your Voxys Connect account — agents, contacts, conversations, inboxes, webhooks, automation, and more.
+| Endpoints | Address | Token |
+|---|---|---|
+| Almost everything | `/api/v1/accounts/{account_id}/...` and `/api/v2/accounts/{account_id}/...` | Account API key or personal access token, see [Authentication](/developers/authentication) |
+| Website and app chat | `/public/api/v1/...` | No secret token: the `inbox_identifier` of an API inbox and the `contact_identifier` you get when you create a contact |
+| Platform | `/platform/api/v1/...` | A platform token, only from us |
 
-- **Authentication**: Requires a user `access_token` from **Profile Settings**.
-- **Base URL**: `https://connect.voxys.ai/api/v1/accounts/{account_id}/`
+What a token may do follows the role of its user and the plan of the account. If a feature is not in the plan, the answer is an error that says so.
 
-## Client APIs
+## What you find where
 
-Build custom messaging experiences. If you're not using the native widget or want to embed chat in your mobile app, these are for you.
+| Topic | Use it to |
+|---|---|
+| Conversations and team | Read and answer conversations, manage contacts, inboxes, agents and settings |
+| Sending messages | Message customers on any channel, now or later, and respect the do not contact list |
+| WhatsApp, Campaigns | Create templates and WhatsApp Flows, run campaigns and read the results |
+| CRM | Work with leads, companies, pipelines, deals and activities |
+| Apps | Read and write the records of your own apps, run their automations and booking pages |
+| Appointments, Projects, Team chat | Book, plan and work together |
+| AI | Customer Pulse, customer facts, the team assistant and AI usage |
+| Catalog, stores and orders | Sync products, connect stores and payment companies, read orders |
+| Business systems, Calls and phone system | Odoo, CRM systems, clinics, phone lines and calls |
+| Reports | The numbers you see in the product, and your own dashboards |
 
-- **Authentication**: Uses `inbox_identifier` (from **Settings > Configuration** in API inboxes) and `contact_identifier` (returned when creating a contact).
+## Lists and errors
 
-## CRM APIs
+- Long lists come in pages. Where a list has a `page` parameter, start with 1 and go on until you get an empty page.
+- `401` means that the token is missing or wrong, `403` that it may not do this, `404` that the record is not in this account, `422` that a value is not right. The answer says which one.
+- `429` means too many requests: wait and send again.
 
-Manage your sales pipeline with leads, companies, pipeline stages, funnel cards, follow-up tasks, and conversation CRM sidebar.
+## Developing your own chat window
 
-## WhatsApp APIs
-
-Create and manage WhatsApp message templates, interactive flows, and product catalogs. Submit templates to Meta, schedule messages, and track delivery.
-
-## Campaigns & Messaging
-
-Create campaigns, manage audiences via CSV or contact lists, schedule sends, track real-time execution progress, and export outbound reports.
-
-## Appointments
-
-Full appointment booking system — services, providers, availability checks, booking confirmations, cancellations, rescheduling, and reminders.
-
-## Projects & Collaboration
-
-Project management with tasks, milestones, members, discussions, and internal team chat channels.
-
-## AI & Analytics
-
-Customer Pulse sentiment analysis with Arabic dialect detection, agent performance metrics, and leads reporting.
-
----
-
-## FAQ
-
-### What should I do if the API documentation appears outdated?
-
-If you encounter discrepancies between the API documentation and actual API behavior, inspect the actual requests made by the Voxys Connect UI through your browser's developer console Network tab to see the exact request format and payload structure.
+For live updates, connect to the WebSocket described in [this help article](https://docs.voxys.ai/hc/voxys-help/articles/1779956918-how-to-setup-a-web_socket-connection).

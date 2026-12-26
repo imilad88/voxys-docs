@@ -1,89 +1,50 @@
 ---
-title: Welcome to Voxys Connect Developer Docs
-description: Your comprehensive guide to integrating with Voxys Connect - the omnichannel CPaaS platform for MENA businesses.
+title: Voxys Connect for developers
+description: Send messages on WhatsApp and every other channel, receive events, and work with contacts, deals, orders, bookings and your own apps through one API.
 sidebarTitle: Introduction
 ---
 
-## What You'll Find Here
+Everything you see in Voxys Connect can also be used from your own system: messages, conversations, contacts, deals, orders, bookings, apps and reports.
 
-<CardGroup cols={3}>
-  <Card
-    title="Application APIs"
-    icon="square-terminal"
-    href="/api-reference/introduction"
-  >
-    Manage agents, contacts, conversations, inboxes, and more
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/developers/quickstart">
+    From sign-up to a delivered WhatsApp message in about ten minutes
   </Card>
-  <Card
-    title="CRM APIs"
-    icon="building"
-    href="/api-reference/introduction#crm-apis"
-  >
-    Leads, companies, pipelines, follow-up tasks, and deals
+  <Card title="Send a message" icon="paper-plane" href="/developers/outbound-messages">
+    One endpoint for WhatsApp, Instagram, Messenger, SMS, e-mail and more
   </Card>
-  <Card
-    title="WhatsApp APIs"
-    icon="message"
-    href="/api-reference/introduction#whatsapp-apis"
-  >
-    Templates, flows, catalogs, and message scheduling
+  <Card title="Receive events" icon="bell" href="/developers/webhooks">
+    Signed webhooks for messages, statuses, conversations and more
+  </Card>
+  <Card title="Connect an AI tool" icon="plug" href="/developers/mcp">
+    Work with your account from an AI assistant over MCP
+  </Card>
+  <Card title="Apps" icon="table" href="/api-reference/apps-guide">
+    Records, screens and automations shaped like your business
+  </Card>
+  <Card title="API reference" icon="square-terminal" href="/api-reference/introduction">
+    Every endpoint by topic, with examples
   </Card>
 </CardGroup>
 
-<CardGroup cols={3}>
-  <Card
-    title="Campaigns"
-    icon="megaphone"
-    href="/api-reference/introduction#campaigns--messaging"
-  >
-    Campaign management, scheduling, audience, and analytics
-  </Card>
-  <Card
-    title="Appointments"
-    icon="calendar"
-    href="/api-reference/introduction#appointments"
-  >
-    Booking, services, providers, and availability
-  </Card>
-  <Card
-    title="AI & Analytics"
-    icon="brain"
-    href="/api-reference/introduction#ai--analytics"
-  >
-    Customer Pulse sentiment analysis and reporting
-  </Card>
-</CardGroup>
+## Your first request
 
-## Authentication
-
-All API requests require an `api_access_token` header.
+Send your token in the `Authorization` header. [Authentication](/developers/authentication) explains which token to use and where to find it.
 
 ```bash
-curl --request GET \
-  --url https://connect.voxys.ai/api/v1/accounts/{account_id}/conversations \
-  --header 'api_access_token: <your-token>'
+curl https://connect.voxys.ai/api/v1/accounts/{account_id}/conversations \
+  -H "Authorization: Bearer <your-token>"
 ```
 
-You can find your token in:
-- **User tokens**: Profile Settings > Access Token
-- **Agent Bot tokens**: Settings > Integrations > Agent Bots
-
-## Base URL
+Almost all addresses start with:
 
 ```
 https://connect.voxys.ai/api/v1/accounts/{account_id}/
 ```
 
-## Why Voxys Connect?
+You see your `account_id` in the address bar when you are logged in: `/app/accounts/7/...` means 7.
 
-- **Omnichannel**: WhatsApp, Email, SMS, Voice, Social Media, and Web Chat in one platform
-- **AI-Powered**: Captain AI with Arabic dialect detection and sentiment analysis
-- **CRM Built-in**: Leads, companies, pipelines, and deal management
-- **Workflow Automation**: Integrated Typebot and n8n for conversational workflows
-- **MENA-Focused**: Arabic language support, regional payment gateways
+## Help
 
-## Support
-
-- **Website**: [voxys.ai](https://www.voxys.ai)
-- **Help Center**: [docs.voxys.ai](https://docs.voxys.ai)
-- **Email**: support@voxys.ai
+- Guides for the product itself: [docs.voxys.ai](https://docs.voxys.ai)
+- Questions: write to us through the chat on [voxys.ai](https://voxys.ai)

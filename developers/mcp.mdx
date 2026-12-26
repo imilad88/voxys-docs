@@ -1,0 +1,174 @@
+---
+title: MCP server
+description: Connect Claude, Cursor, ChatGPT, n8n or any MCP client to your Voxys account with OAuth or a personal token.
+sidebarTitle: MCP
+---
+
+Voxys Connect runs a [Model Context Protocol](https://modelcontextprotocol.io) server. An AI app connected to it can search conversations, read and reply to customers, add notes, assign, label, create templates and campaigns, and more, **as the person who connected it** and only with that person's permissions.
+
+| | |
+|---|---|
+| Server URL | `https://connect.voxys.ai/mcp` |
+| Transport | Streamable HTTP (`POST`/`GET`/`DELETE /mcp`). Older clients can use `GET /mcp/sse` with `POST /mcp/messages`. |
+| Auth | OAuth 2.1 with PKCE (dynamic client registration supported), or a personal token as `Authorization: Bearer` |
+| Plans | Included in Developer Free and Developer Pro |
+
+Developer home's **MCP** card shows your server URL. The full connector page is **AI connector (MCP)** in the dashboard.
+
+<Note>
+Administrators can always connect. Other members can connect when the account allows AI apps for everyone (and their custom role includes MCP access).
+</Note>
+
+## Connect with OAuth (recommended)
+
+The app opens a Voxys sign-in window. You choose the account, choose what the app may do, and approve. Nothing to copy.
+
+<Tabs>
+  <Tab title="Claude">
+    1. In Claude, open **Settings › Connectors** and choose **Add custom connector**.
+    2. Paste `https://connect.voxys.ai/mcp` and save.
+    3. In the sign-in window, choose the account, pick the access and approve.
+
+    For **Claude Code**:
+
+    ```bash
+    claude mcp add --transport http voxys https://connect.voxys.ai/mcp
+    ```
+
+    Then run `/mcp` in Claude Code to sign in.
+  </Tab>
+  <Tab title="Claude Desktop (config file)">
+    If you prefer the config file, bridge the remote server with `mcp-remote` in `claude_desktop_config.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "voxys": {
+          "command": "npx",
+          "args": ["-y", "mcp-remote", "https://connect.voxys.ai/mcp"]
+        }
+      }
+    }
+    ```
+
+    Restart Claude Desktop. A browser window opens to approve the connection the first time.
+  </Tab>
+  <Tab title="Cursor / VS Code">
+    Add the server to `~/.cursor/mcp.json` (or your project's `.cursor/mcp.json`):
+
+    ```json
+    {
+      "mcpServers": {
+        "voxys": {
+          "url": "https://connect.voxys.ai/mcp"
+        }
+      }
+    }
+    ```
+
+    Your editor opens a browser window to approve the connection the first time it connects.
+  </Tab>
+  <Tab title="ChatGPT">
+    1. In ChatGPT, open **Settings › Connectors** and create a new connector.
+    2. Paste `https://connect.voxys.ai/mcp` and choose **OAuth** as the authentication.
+    3. Approve the connection in the window that opens.
+  </Tab>
+</Tabs>
+
+### Access levels
+
+When you approve, you choose what the app may do:
+
+| Scope | Allows |
+|---|---|
+| `mcp:read` | Read: search and read conversations, contacts, reports. Always included. |
+| `mcp:write` | Make changes: notes, labels, assignment, status, templates, campaigns, settings the member may change. |
+| `mcp:send` | Send messages to customers. |
+
+Read and write are the default. Grant **send** only to apps you trust to talk to customers.
+
+Access tokens last 60 minutes and refresh automatically (refresh tokens last 30 days by default). Revoke any connection under **AI connector (MCP) › My connections**; administrators also see and can revoke every connection in the account.
+
+## Personal token (fallback)
+
+For n8n, scripts, and clients without OAuth:
+
+1. Open **AI connector (MCP) › Personal tokens** and choose **Create token**.
+2. Name it, pick the access (read / make changes / send messages) and an expiry: 30, 90 or 365 days (administrators may also choose "never").
+3. Copy the token. It is shown once.
+
+Send it as a bearer token:
+
+<CodeGroup>
+```json Cursor (mcp.json)
+{
+  "mcpServers": {
+    "voxys": {
+      "url": "https://connect.voxys.ai/mcp",
+      "headers": { "Authorization": "Bearer YOUR_PERSONAL_MCP_TOKEN" }
+    }
+  }
+}
+```
+
+```json Claude Desktop (mcp-remote)
+{
+  "mcpServers": {
+    "voxys": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote", "https://connect.voxys.ai/mcp",
+        "--header", "Authorization:${VOXYS_MCP_AUTH}"
+      ],
+      "env": { "VOXYS_MCP_AUTH": "Bearer YOUR_PERSONAL_MCP_TOKEN" }
+    }
+  }
+}
+```
+
+```bash Claude Code
+claude mcp add --transport http voxys https://connect.voxys.ai/mcp \
+  --header "Authorization: Bearer YOUR_PERSONAL_MCP_TOKEN"
+```
+</CodeGroup>
+
+In n8n's **MCP Client** node, use the server URL and an `Authorization` header with `Bearer YOUR_PERSONAL_MCP_TOKEN`.
+
+Each member can have up to 10 live personal tokens per account. MCP tokens are separate from [account API keys](/developers/authentication): an API key (`vxk_…`) does not work on `/mcp`.
+
+## Tools
+
+The server lists the actions the connected person may use, filtered by their role, the account's features and the token's scopes. Core tools:
+
+| Tool | What it does | Scope |
+|---|---|---|
+| `conversations_search` | List conversations by status, assignee, inbox, team, labels or text | read |
+| `conversation_read` | Read a conversation and its messages | read |
+| `contacts_search` | Find contacts | read |
+| `conversation_reply` | Send a reply to the customer | send |
+| `conversation_add_note` | Add a private note | write |
+| `conversation_assign` | Assign to an agent or team | write |
+| `conversation_add_label` | Add labels | write |
+| `conversation_update_status` | Open, resolve, snooze | write |
+| `label_create`, `team_create`, `canned_response_create`, `custom_attribute_create` | Workspace setup | write |
+| `whatsapp_template_create` | Create a WhatsApp template and submit it to Meta | write |
+| `whatsapp_flow_create` | Create a WhatsApp Flow | write |
+| `campaign_create` | Create a WhatsApp campaign as a draft | write |
+| `campaign_send` | Send a campaign | send |
+| `bot_flow_create`, `bot_flow_assign_inbox` | Build a bot flow and put it on an inbox | write |
+| `captain_ask` | Ask the account's AI assistant | read |
+
+Two more tools reach everything else:
+
+- **`search_actions`**: find any action by what it does ("close a conversation", "list campaigns"), including reports, CRM, commerce and other actions that are not listed as tools. Returns each action's key and input schema.
+- **`call_action`**: run an action found with `search_actions` by its `key`, with `arguments`.
+
+Write tools accept an optional `_idempotency_key` argument, so an agent that retries does not repeat a change.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `401` with `The access token is invalid, expired or revoked` | Reconnect (OAuth) or create a new personal token. |
+| `401` with `This user cannot use AI apps in this account` | Ask an administrator to allow AI apps for your role, or turn on the MCP server for the account. |
+| A tool is missing | Your role, the account's features or the token's scopes hide it. Check the scopes you granted, or use `search_actions`. |

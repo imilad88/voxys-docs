@@ -1,99 +1,1122 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Voxys Connect - Chatbot Flows",
-    "description": "Visual n8n-style chatbot flow builder: lifecycle, node autosave, AI builder, interactive playground, executions, and export.",
-    "version": "1.0.0",
-    "contact": {
-      "email": "support@voxys.ai"
-    },
-    "license": {
-      "name": "MIT License",
-      "url": "https://opensource.org/licenses/MIT"
-    }
+    "title": "Voxys Connect: Bot flows",
+    "description": "Build, test and publish conversation flows",
+    "version": "4.21.0"
   },
   "servers": [
     {
       "url": "https://connect.voxys.ai"
     }
   ],
-  "x-tagGroups": [
-    {
-      "name": "Chatbot Flows",
-      "tags": [
-        "Chatbot Flows"
-      ]
-    }
-  ],
   "tags": [
     {
-      "name": "Chatbot Flows",
-      "description": "Flow builder lifecycle, AI builder, playground, executions, export."
+      "name": "Bot flows"
     }
   ],
-  "components": {
-    "securitySchemes": {
-      "userApiKey": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "api_access_token",
-        "description": "All API requests must include the `api_access_token` header with a valid agent or administrator token."
-      }
-    },
-    "parameters": {
-      "account_id": {
-        "name": "account_id",
-        "in": "path",
-        "required": true,
-        "schema": {
-          "type": "integer"
+  "paths": {
+    "/api/v1/accounts/{account_id}/chatbot_flows": {
+      "get": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "api-v1-accounts-chatbot_flows-index",
+        "summary": "List chatbot flows",
+        "description": "Returns all bot flows in the account, newest first. Administrators only (or custom roles with flow permissions).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "display_id": {
+                            "type": "integer",
+                            "description": "Account-scoped flow number used in the URL (`{id}` path parameter)."
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "flow_type": {
+                            "type": "string",
+                            "enum": [
+                              "chatbot"
+                            ]
+                          },
+                          "trigger_config": {
+                            "type": "object",
+                            "description": "Trigger settings, e.g. `inbox_ids` and `once_per_conversation`.",
+                            "additionalProperties": true
+                          },
+                          "flow_data": {
+                            "type": "object",
+                            "description": "Builder graph with `nodes` and `edges` arrays.",
+                            "properties": {
+                              "nodes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": true
+                                }
+                              },
+                              "edges": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": true
+                                }
+                              }
+                            }
+                          },
+                          "is_active": {
+                            "type": "boolean"
+                          },
+                          "agent_bot_id": {
+                            "type": "integer",
+                            "nullable": true,
+                            "description": "Agent bot that runs the flow once it has been activated."
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "published_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "settings": {
+                            "type": "object",
+                            "description": "Flow settings such as `export_variables`.",
+                            "additionalProperties": true
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing token or the user is not an administrator (or lacks a custom role with flow permissions).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "api-v1-accounts-chatbot_flows-create",
+        "summary": "Create a chatbot flow",
+        "description": "Creates an inactive bot flow. New flows run once per conversation unless `trigger_config.once_per_conversation` is set to false. Administrators only; the account needs the agent bots feature and an active subscription.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "chatbot_flow"
+                ],
+                "properties": {
+                  "chatbot_flow": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Flow name. Required on create."
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "flow_type": {
+                        "type": "string",
+                        "enum": [
+                          "chatbot"
+                        ]
+                      },
+                      "trigger_config": {
+                        "type": "object",
+                        "nullable": true,
+                        "description": "Trigger settings, e.g. `inbox_ids` (array of integers) and `once_per_conversation` (boolean).",
+                        "additionalProperties": true
+                      },
+                      "flow_data": {
+                        "type": "object",
+                        "description": "Builder graph with `nodes` and `edges` arrays.",
+                        "additionalProperties": true
+                      },
+                      "settings": {
+                        "type": "object",
+                        "description": "Flow settings such as `export_variables` (array of variable names for the CSV export).",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         },
-        "description": "Numeric ID of the account"
-      },
-      "id": {
-        "name": "id",
-        "in": "path",
-        "required": true,
-        "schema": {
-          "type": "integer"
-        },
-        "description": "Numeric ID of the resource"
-      }
-    },
-    "responses": {
-      "unauthorized": {
-        "description": "Authentication failed – invalid or missing api_access_token"
-      },
-      "not_found": {
-        "description": "Resource not found"
-      },
-      "unprocessable": {
-        "description": "Unprocessable entity – validation errors",
-        "content": {
-          "application/json": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "error": {
-                  "type": "string"
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "display_id": {
+                      "type": "integer",
+                      "description": "Account-scoped flow number used in the URL (`{id}` path parameter)."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "flow_type": {
+                      "type": "string",
+                      "enum": [
+                        "chatbot"
+                      ]
+                    },
+                    "trigger_config": {
+                      "type": "object",
+                      "description": "Trigger settings, e.g. `inbox_ids` and `once_per_conversation`.",
+                      "additionalProperties": true
+                    },
+                    "flow_data": {
+                      "type": "object",
+                      "description": "Builder graph with `nodes` and `edges` arrays.",
+                      "properties": {
+                        "nodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "edges": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        }
+                      }
+                    },
+                    "is_active": {
+                      "type": "boolean"
+                    },
+                    "agent_bot_id": {
+                      "type": "integer",
+                      "nullable": true,
+                      "description": "Agent bot that runs the flow once it has been activated."
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "settings": {
+                      "type": "object",
+                      "description": "Flow settings such as `export_variables`.",
+                      "additionalProperties": true
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing token or the user is not an administrator (or lacks a custom role with flow permissions).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The account subscription has expired or is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "subscription_status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account plan does not include agent bots.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
                 }
               }
             }
           }
         }
       }
-    }
-  },
-  "security": [
-    {
-      "userApiKey": []
-    }
-  ],
-  "paths": {
+    },
+    "/api/v1/accounts/{account_id}/chatbot_flows/{id}": {
+      "get": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "api-v1-accounts-chatbot_flows-show",
+        "summary": "Get a chatbot flow",
+        "description": "Returns one bot flow, including its full builder graph. Administrators only (or custom roles with flow permissions).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Flow display_id (account-scoped number).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "display_id": {
+                      "type": "integer",
+                      "description": "Account-scoped flow number used in the URL (`{id}` path parameter)."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "flow_type": {
+                      "type": "string",
+                      "enum": [
+                        "chatbot"
+                      ]
+                    },
+                    "trigger_config": {
+                      "type": "object",
+                      "description": "Trigger settings, e.g. `inbox_ids` and `once_per_conversation`.",
+                      "additionalProperties": true
+                    },
+                    "flow_data": {
+                      "type": "object",
+                      "description": "Builder graph with `nodes` and `edges` arrays.",
+                      "properties": {
+                        "nodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "edges": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        }
+                      }
+                    },
+                    "is_active": {
+                      "type": "boolean"
+                    },
+                    "agent_bot_id": {
+                      "type": "integer",
+                      "nullable": true,
+                      "description": "Agent bot that runs the flow once it has been activated."
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "settings": {
+                      "type": "object",
+                      "description": "Flow settings such as `export_variables`.",
+                      "additionalProperties": true
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing token or the user is not an administrator (or lacks a custom role with flow permissions).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Flow not found in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "api-v1-accounts-chatbot_flows-update",
+        "summary": "Update a chatbot flow",
+        "description": "Updates a flow's name, graph, trigger or settings. Sending a null `trigger_config` clears the trigger. Does not change whether the flow is active; use the activate and deactivate actions for that. Administrators only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Flow display_id (account-scoped number).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "chatbot_flow"
+                ],
+                "properties": {
+                  "chatbot_flow": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Flow name."
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "flow_type": {
+                        "type": "string",
+                        "enum": [
+                          "chatbot"
+                        ]
+                      },
+                      "trigger_config": {
+                        "type": "object",
+                        "nullable": true,
+                        "description": "Trigger settings, e.g. `inbox_ids` (array of integers) and `once_per_conversation` (boolean).",
+                        "additionalProperties": true
+                      },
+                      "flow_data": {
+                        "type": "object",
+                        "description": "Builder graph with `nodes` and `edges` arrays.",
+                        "additionalProperties": true
+                      },
+                      "settings": {
+                        "type": "object",
+                        "description": "Flow settings such as `export_variables` (array of variable names for the CSV export).",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "display_id": {
+                      "type": "integer",
+                      "description": "Account-scoped flow number used in the URL (`{id}` path parameter)."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "flow_type": {
+                      "type": "string",
+                      "enum": [
+                        "chatbot"
+                      ]
+                    },
+                    "trigger_config": {
+                      "type": "object",
+                      "description": "Trigger settings, e.g. `inbox_ids` and `once_per_conversation`.",
+                      "additionalProperties": true
+                    },
+                    "flow_data": {
+                      "type": "object",
+                      "description": "Builder graph with `nodes` and `edges` arrays.",
+                      "properties": {
+                        "nodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "edges": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        }
+                      }
+                    },
+                    "is_active": {
+                      "type": "boolean"
+                    },
+                    "agent_bot_id": {
+                      "type": "integer",
+                      "nullable": true,
+                      "description": "Agent bot that runs the flow once it has been activated."
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "settings": {
+                      "type": "object",
+                      "description": "Flow settings such as `export_variables`.",
+                      "additionalProperties": true
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing token or the user is not an administrator (or lacks a custom role with flow permissions).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Flow not found in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "api-v1-accounts-chatbot_flows-destroy",
+        "summary": "Delete a chatbot flow",
+        "description": "Deletes the flow. Its execution history is removed in the background. Administrators only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Flow display_id (account-scoped number).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted. The response has no body."
+          },
+          "401": {
+            "description": "Missing token or the user is not an administrator (or lacks a custom role with flow permissions).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Flow not found in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/activate": {
+      "post": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "activateFlow",
+        "summary": "Activate flow",
+        "description": "Activate the flow on an inbox.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/flows_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "inbox_id": {
+                    "type": "integer",
+                    "description": "Inbox id"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/ai_builder": {
+      "post": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "aiBuildFlow",
+        "summary": "AI build/edit flow",
+        "description": "Generate or edit the flow graph from a natural-language instruction.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/flows_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "instruction": {
+                    "type": "string",
+                    "description": "Natural-language instruction"
+                  },
+                  "target_channels": {
+                    "type": "array",
+                    "description": "Channels the flow targets"
+                  },
+                  "flow_data": {
+                    "type": "object",
+                    "description": "Optional live canvas state"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/deactivate": {
+      "post": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "deactivateFlow",
+        "summary": "Deactivate flow",
+        "description": "Deactivate the flow.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/flows_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/duplicate": {
+      "post": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "duplicateFlow",
+        "summary": "Duplicate flow",
+        "description": "Clone the flow (unpublished, inactive).",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/flows_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/executions": {
+      "get": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "listFlowExecutions",
+        "summary": "List executions",
+        "description": "Execution history of the flow.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/flows_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/executions/{execution_id}": {
+      "get": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "showFlowExecution",
+        "summary": "Get execution",
+        "description": "Execution details and context.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/flows_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "name": "execution_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Execution id"
+          }
+        ],
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/export": {
+      "get": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "exportFlow",
+        "summary": "Export flow JSON",
+        "description": "Download the flow definition as JSON.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/flows_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/export_csv": {
+      "get": {
+        "tags": [
+          "Bot flows"
+        ],
+        "operationId": "exportFlowCsv",
+        "summary": "Export executions CSV",
+        "description": "Export flow execution data as CSV.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/flows_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ISO from"
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ISO to"
+          }
+        ],
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
     "/api/v1/accounts/{account_id}/chatbot_flows/{id}/nodes/{node_id}": {
       "patch": {
         "tags": [
-          "Chatbot Flows"
+          "Bot flows"
         ],
         "operationId": "updateFlowNode",
         "summary": "Autosave a node",
@@ -109,7 +1132,7 @@
             "$ref": "#/components/responses/not_found"
           },
           "422": {
-            "$ref": "#/components/responses/unprocessable"
+            "$ref": "#/components/responses/flows_unprocessable"
           }
         },
         "parameters": [
@@ -144,199 +1167,10 @@
               }
             }
           }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/activate": {
-      "post": {
-        "tags": [
-          "Chatbot Flows"
-        ],
-        "operationId": "activateFlow",
-        "summary": "Activate flow",
-        "description": "Activate the flow on an inbox.",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
         },
-        "parameters": [
+        "security": [
           {
-            "$ref": "#/components/parameters/account_id"
-          },
-          {
-            "$ref": "#/components/parameters/id"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "inbox_id": {
-                    "type": "integer",
-                    "description": "Inbox id"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/deactivate": {
-      "post": {
-        "tags": [
-          "Chatbot Flows"
-        ],
-        "operationId": "deactivateFlow",
-        "summary": "Deactivate flow",
-        "description": "Deactivate the flow.",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
-        },
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/account_id"
-          },
-          {
-            "$ref": "#/components/parameters/id"
-          }
-        ]
-      }
-    },
-    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/duplicate": {
-      "post": {
-        "tags": [
-          "Chatbot Flows"
-        ],
-        "operationId": "duplicateFlow",
-        "summary": "Duplicate flow",
-        "description": "Clone the flow (unpublished, inactive).",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
-        },
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/account_id"
-          },
-          {
-            "$ref": "#/components/parameters/id"
-          }
-        ]
-      }
-    },
-    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/export": {
-      "get": {
-        "tags": [
-          "Chatbot Flows"
-        ],
-        "operationId": "exportFlow",
-        "summary": "Export flow JSON",
-        "description": "Download the flow definition as JSON.",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
-        },
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/account_id"
-          },
-          {
-            "$ref": "#/components/parameters/id"
-          }
-        ]
-      }
-    },
-    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/export_csv": {
-      "get": {
-        "tags": [
-          "Chatbot Flows"
-        ],
-        "operationId": "exportFlowCsv",
-        "summary": "Export executions CSV",
-        "description": "Export flow execution data as CSV.",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
-        },
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/account_id"
-          },
-          {
-            "$ref": "#/components/parameters/id"
-          },
-          {
-            "name": "since",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            },
-            "description": "ISO from"
-          },
-          {
-            "name": "until",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            },
-            "description": "ISO to"
+            "userApiKey": []
           }
         ]
       }
@@ -344,7 +1178,7 @@
     "/api/v1/accounts/{account_id}/chatbot_flows/{id}/playground": {
       "post": {
         "tags": [
-          "Chatbot Flows"
+          "Bot flows"
         ],
         "operationId": "flowPlayground",
         "summary": "Test in playground",
@@ -360,7 +1194,7 @@
             "$ref": "#/components/responses/not_found"
           },
           "422": {
-            "$ref": "#/components/responses/unprocessable"
+            "$ref": "#/components/responses/flows_unprocessable"
           }
         },
         "parameters": [
@@ -394,11 +1228,16 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       },
       "delete": {
         "tags": [
-          "Chatbot Flows"
+          "Bot flows"
         ],
         "operationId": "resetFlowPlayground",
         "summary": "Reset playground",
@@ -414,7 +1253,7 @@
             "$ref": "#/components/responses/not_found"
           },
           "422": {
-            "$ref": "#/components/responses/unprocessable"
+            "$ref": "#/components/responses/flows_unprocessable"
           }
         },
         "parameters": [
@@ -440,136 +1279,103 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "userBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using a user API token from **Profile Settings**."
+      },
+      "agentBotBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using an agent bot token from **Settings → Agent Bots**."
+      },
+      "platformAppBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using the platform token you get from us."
+      },
+      "userApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your API token in **Profile Settings**. The `api_access_token` header remains supported, but will be deprecated in a future release. For new integrations, use Bearer authentication."
+      },
+      "agentBotApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your agent bot token in **Settings → Agent Bots**. Agent bot tokens can access only bot-permitted APIs."
+      },
+      "platformAppApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "The platform token you get from us. Platform app tokens can provision agent bots, accounts, users, and roles."
       }
     },
-    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/ai_builder": {
-      "post": {
-        "tags": [
-          "Chatbot Flows"
-        ],
-        "operationId": "aiBuildFlow",
-        "summary": "AI build/edit flow",
-        "description": "Generate or edit the flow graph from a natural-language instruction.",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
+    "parameters": {
+      "account_id": {
+        "in": "path",
+        "name": "account_id",
+        "schema": {
+          "type": "integer"
         },
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/account_id"
-          },
-          {
-            "$ref": "#/components/parameters/id"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "instruction": {
-                    "type": "string",
-                    "description": "Natural-language instruction"
-                  },
-                  "target_channels": {
-                    "type": "array",
-                    "description": "Channels the flow targets"
-                  },
-                  "flow_data": {
-                    "type": "object",
-                    "description": "Optional live canvas state"
-                  }
+        "required": true,
+        "description": "The numeric ID of the account"
+      },
+      "id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        },
+        "description": "Numeric ID of the resource"
+      }
+    },
+    "responses": {
+      "flows_unprocessable": {
+        "description": "Unprocessable entity – validation errors",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string"
                 }
               }
             }
           }
         }
+      },
+      "not_found": {
+        "description": "Resource not found"
+      },
+      "unauthorized": {
+        "description": "Authentication failed – invalid or missing api_access_token"
       }
     },
-    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/executions": {
-      "get": {
-        "tags": [
-          "Chatbot Flows"
-        ],
-        "operationId": "listFlowExecutions",
-        "summary": "List executions",
-        "description": "Execution history of the flow.",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
+    "schemas": {
+      "error_response": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "Unauthorized"
           }
-        },
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/account_id"
-          },
-          {
-            "$ref": "#/components/parameters/id"
-          }
-        ]
-      }
-    },
-    "/api/v1/accounts/{account_id}/chatbot_flows/{id}/executions/{execution_id}": {
-      "get": {
-        "tags": [
-          "Chatbot Flows"
-        ],
-        "operationId": "showFlowExecution",
-        "summary": "Get execution",
-        "description": "Execution details and context.",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
-        },
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/account_id"
-          },
-          {
-            "$ref": "#/components/parameters/id"
-          },
-          {
-            "name": "execution_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Execution id"
-          }
-        ]
+        }
       }
     }
   }

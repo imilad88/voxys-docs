@@ -1,66 +1,1100 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Voxys Connect \u2013 Extended Features",
-    "description": "API documentation for Voxys Connect extended features: Campaigns, WhatsApp Templates & Flows, Appointments, Scheduled Messages, Projects, Internal Channels, Customer Pulse, and Reports.",
-    "version": "1.0.0",
-    "contact": {
-      "email": "support@voxys.ai"
-    },
-    "license": {
-      "name": "MIT License",
-      "url": "https://opensource.org/licenses/MIT"
-    }
+    "title": "Voxys Connect: Campaigns",
+    "description": "Campaigns, audiences, scheduling and results",
+    "version": "4.21.0"
   },
   "servers": [
     {
       "url": "https://connect.voxys.ai"
     }
   ],
-  "x-tagGroups": [
-    {
-      "name": "Campaigns",
-      "tags": [
-        "Campaigns Extended",
-        "Scheduled Messages",
-        "Outbound Reports"
-      ]
-    }
-  ],
   "tags": [
     {
-      "name": "Campaigns Extended",
-      "description": "Campaign triggering, analytics, scheduling, audiences, and contact lists"
+      "name": "Campaigns"
     },
     {
-      "name": "Scheduled Messages",
-      "description": "Schedule messages for future delivery"
+      "name": "Contact lists"
     },
     {
-      "name": "Outbound Reports",
-      "description": "Analytics for outbound campaign and template messages (v2)"
-    }
-  ],
-  "security": [
+      "name": "Campaign audience"
+    },
     {
-      "userApiKey": []
+      "name": "Campaign schedule"
+    },
+    {
+      "name": "Campaign results"
+    },
+    {
+      "name": "Outbound reports"
     }
   ],
   "paths": {
-    "/api/v1/accounts/{account_id}/campaigns/{id}/trigger": {
-      "post": {
+    "/api/v1/accounts/{account_id}/campaigns": {
+      "get": {
         "tags": [
-          "Campaigns Extended"
+          "Campaigns"
         ],
-        "operationId": "triggerCampaign",
-        "summary": "Trigger a campaign",
-        "description": "Manually trigger execution of a campaign.",
+        "operationId": "list-campaigns",
+        "summary": "List campaigns",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "description": "List all campaigns in the account. The response is an unpaginated array. Requires an account administrator and API access enabled for the account.",
         "responses": {
           "200": {
-            "description": "Campaign triggered successfully"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/campaign"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed or the user is not an account administrator"
+          },
+          "403": {
+            "description": "API access is disabled for the account"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Campaigns"
+        ],
+        "operationId": "create-campaign",
+        "summary": "Create a campaign",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "description": "Create a campaign. For a supported messaging inbox, provide scheduled_at to schedule a one-off campaign; omitting it makes the campaign eligible for the next scheduler run. Website campaigns use trigger_rules instead. Channel-specific campaign availability and requirements still apply. One-off campaigns require at least one audience label for delivery. WhatsApp campaigns also require template_params with the selected template name, language, and any variable values. A successful creation response does not confirm delivery. Requires an account administrator and API access enabled for the account.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/campaign_create_payload"
+              },
+              "examples": {
+                "sms": {
+                  "summary": "Schedule an SMS campaign",
+                  "value": {
+                    "campaign": {
+                      "title": "January announcement",
+                      "inbox_id": 12,
+                      "message": "Our January offers are here!",
+                      "scheduled_at": "2027-01-15T10:00:00Z",
+                      "audience": [
+                        {
+                          "type": "Label",
+                          "id": 5
+                        }
+                      ]
+                    }
+                  }
+                },
+                "whatsapp": {
+                  "summary": "Schedule a WhatsApp campaign using a template with one body variable",
+                  "value": {
+                    "campaign": {
+                      "title": "Order update",
+                      "inbox_id": 15,
+                      "message": "Hello {{ contact.name }}, your order has shipped.",
+                      "scheduled_at": "2027-01-15T10:00:00Z",
+                      "audience": [
+                        {
+                          "type": "Label",
+                          "id": 5
+                        }
+                      ],
+                      "template_params": {
+                        "name": "order_shipped",
+                        "language": "en",
+                        "processed_params": {
+                          "body": {
+                            "1": "{{ contact.name }}"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "website": {
+                  "summary": "Create an ongoing website campaign",
+                  "value": {
+                    "campaign": {
+                      "title": "Pricing help",
+                      "inbox_id": 8,
+                      "sender_id": 3,
+                      "message": "Can we help you choose a plan?",
+                      "trigger_rules": {
+                        "url": "https://example.com/pricing",
+                        "time_on_page": 10
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/campaign"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed or the user is not an account administrator"
+          },
+          "403": {
+            "description": "API access is disabled for the account"
+          },
+          "422": {
+            "description": "Campaign validation failed"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ]
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{id}": {
+      "get": {
+        "tags": [
+          "Campaigns"
+        ],
+        "operationId": "get-campaign",
+        "summary": "Get a campaign",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "description": "Retrieve a campaign using its account-scoped ID. Requires an account administrator and API access enabled for the account.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/campaign"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed or the user is not an account administrator"
+          },
+          "403": {
+            "description": "API access is disabled for the account"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Campaigns"
+        ],
+        "operationId": "update-campaign",
+        "summary": "Update a campaign",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "description": "Update campaign fields, including scheduled_at to reschedule an active one-off campaign. Completed campaigns cannot be updated. Requires an account administrator and API access enabled for the account.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/campaign_update_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/campaign"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed or the user is not an account administrator"
+          },
+          "403": {
+            "description": "API access is disabled for the account"
+          },
+          "422": {
+            "description": "Campaign validation failed"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Campaigns"
+        ],
+        "operationId": "delete-campaign",
+        "summary": "Delete a campaign",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "description": "Delete a campaign from the account. Requires an account administrator and API access enabled for the account.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authentication failed or the user is not an account administrator"
+          },
+          "403": {
+            "description": "API access is disabled for the account"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "Account-scoped campaign ID returned by the campaign API."
+        }
+      ]
+    },
+    "/api/v1/accounts/{account_id}/campaign_audience/preview_csv": {
+      "post": {
+        "tags": [
+          "Campaign audience"
+        ],
+        "operationId": "api-v1-accounts-campaign_audience-preview_csv",
+        "summary": "Preview a campaign audience CSV",
+        "description": "Parses an uploaded CSV without saving anything and returns the headers, the first 50 unique rows, and row, unique and duplicate counts (deduplicated by `phone_number`). Requires campaign management permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "description": "CSV file with a `phone_number` column",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "headers": {
+                      "type": "array",
+                      "description": "CSV header names, normalized to snake_case symbols",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "preview": {
+                      "type": "array",
+                      "description": "First 50 unique rows (deduplicated by `phone_number`)",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "total_rows": {
+                      "type": "integer"
+                    },
+                    "valid_contacts": {
+                      "type": "integer",
+                      "description": "Unique rows with a `phone_number`"
+                    },
+                    "duplicate_contacts": {
+                      "type": "integer"
+                    },
+                    "file_info": {
+                      "type": "object",
+                      "properties": {
+                        "filename": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "integer",
+                          "description": "Bytes"
+                        },
+                        "content_type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing file, wrong file type or malformed CSV",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/unauthorized"
+          },
+          "500": {
+            "description": "Preview failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaign_contact_lists": {
+      "get": {
+        "tags": [
+          "Contact lists"
+        ],
+        "operationId": "listCampaignContactLists",
+        "summary": "List contact lists",
+        "description": "Returns all campaign contact lists for the account.",
+        "responses": {
+          "200": {
+            "description": "Contact lists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/campaign_contact_list"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Contact lists"
+        ],
+        "operationId": "createCampaignContactList",
+        "summary": "Create contact list",
+        "description": "Creates a new campaign contact list.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/campaign_contact_list_create"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Contact list created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/campaign_contact_list"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaign_contact_lists/csv_size_warning": {
+      "get": {
+        "tags": [
+          "Contact lists"
+        ],
+        "operationId": "api-v1-accounts-campaign_contact_lists-csv_size_warning",
+        "summary": "Check contact list size against daily limits",
+        "description": "Checks whether a contact list of the given size exceeds the account's estimated WhatsApp daily sending limit, assumed to be 1,000 messages per WhatsApp inbox. Available to administrators and agents.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "csv_size",
+            "in": "query",
+            "required": true,
+            "description": "Number of contacts in the list.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "csv_size_warning": {
+                      "type": "object",
+                      "properties": {
+                        "warning": {
+                          "type": "boolean",
+                          "description": "True when csv_size exceeds daily_limit."
+                        },
+                        "csv_size": {
+                          "type": "integer",
+                          "description": "Omitted when the account has no WhatsApp inbox."
+                        },
+                        "daily_limit": {
+                          "type": "integer",
+                          "description": "1,000 per WhatsApp inbox. Omitted when the account has no WhatsApp inbox."
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaign_contact_lists/upload_csv": {
+      "post": {
+        "tags": [
+          "Contact lists"
+        ],
+        "operationId": "uploadCampaignContactListCsv",
+        "summary": "Upload contact list CSV",
+        "description": "Upload a CSV file to bulk-create a contact list.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Name for the contact list"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CSV uploaded"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaign_contact_lists/{id}": {
+      "get": {
+        "tags": [
+          "Contact lists"
+        ],
+        "operationId": "api-v1-accounts-campaign_contact_lists-show",
+        "summary": "Get a campaign contact list",
+        "description": "Returns a campaign contact list with all of its contact rows, validity stats and a short preview. Available to administrators and agents.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Contact list ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "contact_count": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "user": {
+                      "type": "object",
+                      "description": "User who created the list.",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "contacts": {
+                      "type": "array",
+                      "description": "Every contact row in the list, with all columns from the uploaded CSV.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "phone_number": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "stats": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "valid": {
+                          "type": "integer",
+                          "description": "Rows with a phone number."
+                        },
+                        "invalid": {
+                          "type": "integer",
+                          "description": "Rows without a phone number."
+                        }
+                      }
+                    },
+                    "preview": {
+                      "type": "array",
+                      "description": "First 5 contact rows.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "phone_number": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Contact list not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Contact lists"
+        ],
+        "operationId": "api-v1-accounts-campaign_contact_lists-update",
+        "summary": "Update a campaign contact list",
+        "description": "Updates a campaign contact list's name, description and contact rows. When `contacts` is sent it replaces the stored rows, so send the full array; omit it to change only the name or description. Available to administrators and agents.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Contact list ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "contact_count": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "user": {
+                      "type": "object",
+                      "description": "User who created the list.",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "contacts": {
+                      "type": "array",
+                      "description": "Every contact row in the list, with all columns from the uploaded CSV.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "phone_number": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "stats": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "valid": {
+                          "type": "integer",
+                          "description": "Rows with a phone number."
+                        },
+                        "invalid": {
+                          "type": "integer",
+                          "description": "Rows without a phone number."
+                        }
+                      }
+                    },
+                    "preview": {
+                      "type": "array",
+                      "description": "First 5 contact rows.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "phone_number": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Contact list not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (blank or duplicate name) or campaign_contact_list missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Present instead of errors when campaign_contact_list is missing."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "campaign_contact_list"
+                ],
+                "properties": {
+                  "campaign_contact_list": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Unique within the account."
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "contacts": {
+                        "type": "array",
+                        "description": "Full list of contact rows. Each row needs phone_number; any other CSV columns are kept (usable as template variables as `contact_list.<column>`); nested object or array values are dropped. Omit this field to keep the stored contacts; send an empty array to clear them.",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "phone_number": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Contact lists"
+        ],
+        "operationId": "api-v1-accounts-campaign_contact_lists-destroy",
+        "summary": "Delete a campaign contact list",
+        "description": "Deletes a campaign contact list. Available to administrators and agents.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Contact list ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Contact list not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{campaign_id}/analytics/export": {
+      "get": {
+        "tags": [
+          "Campaigns"
+        ],
+        "operationId": "api-v1-accounts-campaigns-analytics-export",
+        "summary": "Export campaign deliveries as CSV",
+        "description": "Downloads a CSV with every recipient of a one-off WhatsApp campaign, ordered by send time, with Meta's sent/delivered/read/failed timestamps (in the account's reporting timezone), delivery and read times, error details and the failure category and reason (in the account's language). The same filters as the recipients list apply. Requires permission to view campaigns and the WhatsApp campaigns feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "description": "Campaign display id.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only recipients in this status. `accepted` returns every recipient WhatsApp accepted, whatever receipt came back since. `skipped` always returns no rows.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "accepted",
+                "queued",
+                "sent",
+                "delivered",
+                "read",
+                "failed",
+                "skipped"
+              ]
+            }
+          },
+          {
+            "name": "failure_category",
+            "in": "query",
+            "description": "One failure category or a comma-separated list; unknown names are ignored.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Search the recipient name, or the phone number by digits.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file with columns Phone, Name, Status, Sent at, Delivered at, Read at, Failed at, Delivery time (s), Read time (s), Error code, Error message, WhatsApp message id, Failure category, Failure reason",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized, not allowed to view campaigns, or not a one-off WhatsApp campaign with the WhatsApp campaigns feature enabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "$ref": "#/components/responses/not_found"
@@ -71,7 +1105,7 @@
     "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics": {
       "get": {
         "tags": [
-          "Campaigns Extended"
+          "Contact lists"
         ],
         "operationId": "getCampaignAnalytics",
         "summary": "Show campaign analytics",
@@ -93,13 +1127,135 @@
           "404": {
             "$ref": "#/components/responses/not_found"
           }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics/cancel_execution": {
+      "patch": {
+        "tags": [
+          "Campaign results"
+        ],
+        "operationId": "api-v1-accounts-campaign_analytics-cancel_execution",
+        "summary": "Stop or pause a campaign",
+        "description": "Cancels or pauses a campaign run (when `execution_id` is given), otherwise its schedule, otherwise the campaign itself. A crashed run of a processing campaign is parked as paused so it can be resumed. Needs campaign manage permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The campaign display ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "execution_id": {
+                    "type": "string",
+                    "description": "The run to stop. Omit to act on the schedule or campaign."
+                  },
+                  "cancel_type": {
+                    "type": "string",
+                    "enum": [
+                      "cancel",
+                      "pause"
+                    ],
+                    "description": "Default `cancel`."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The campaign is not in a state that allows this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user may not manage campaigns.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign or execution not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics/execution_details": {
       "get": {
         "tags": [
-          "Campaigns Extended"
+          "Contact lists"
         ],
         "operationId": "getCampaignExecutionDetails",
         "summary": "Execution details",
@@ -145,13 +1301,574 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics/finish_campaign": {
+      "patch": {
+        "tags": [
+          "Campaign results"
+        ],
+        "operationId": "api-v1-accounts-campaign_analytics-finish_campaign",
+        "summary": "Finish a campaign now",
+        "description": "Ends a running or paused WhatsApp campaign as completed with the counts it has. The remaining contacts are not messaged. Needs campaign manage permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The campaign display ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Not a WhatsApp campaign, or the campaign is not running or paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "not_whatsapp",
+                        "not_active"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user may not manage campaigns.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics/message_search": {
+      "get": {
+        "tags": [
+          "Campaign results"
+        ],
+        "operationId": "api-v1-accounts-campaign_analytics-message_search",
+        "summary": "Search campaign execution messages",
+        "description": "Searches the recipients of one campaign run by phone number or contact name, optionally filtered by delivery status, 50 per page (at most 200). Requires campaign view permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The campaign display ID.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "execution_id",
+            "in": "query",
+            "description": "The execution (run) ID.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Matches phone number or contact name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Delivery status filter.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "sent",
+                "delivered",
+                "read",
+                "failed",
+                "skipped"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number (default 1).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Results per page (default 50, max 200).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "execution": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "execution_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "progress_percentage": {
+                          "type": "number"
+                        },
+                        "total_recipients": {
+                          "type": "integer"
+                        },
+                        "processed_count": {
+                          "type": "integer"
+                        },
+                        "success_count": {
+                          "type": "integer"
+                        },
+                        "failed_count": {
+                          "type": "integer"
+                        },
+                        "success_rate": {
+                          "type": "number"
+                        },
+                        "started_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "completed_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "estimated_completion": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "audience_source": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "current_batch": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "total_batches": {
+                          "type": "integer",
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "phone_number": {
+                            "type": "string"
+                          },
+                          "contact_name": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "sent",
+                              "delivered",
+                              "read",
+                              "failed",
+                              "skipped"
+                            ]
+                          },
+                          "sent_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "delivered_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "read_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "failed_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "error_message": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "error_code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "retry_count": {
+                            "type": "integer"
+                          },
+                          "delivery_time_seconds": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "read_time_seconds": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "whatsapp_message_id": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "campaign_id": {
+                            "type": "integer"
+                          },
+                          "campaign_name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total_pages": {
+                          "type": "integer"
+                        },
+                        "total_messages": {
+                          "type": "integer"
+                        },
+                        "has_next_page": {
+                          "type": "boolean"
+                        },
+                        "has_previous_page": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "filters": {
+                      "type": "object",
+                      "properties": {
+                        "search": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user may not view campaigns.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign or execution not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics/meta_quality_info": {
+      "get": {
+        "tags": [
+          "Campaign results"
+        ],
+        "operationId": "api-v1-accounts-campaign_analytics-meta_quality_info",
+        "summary": "Get WhatsApp quality and sending limits for a campaign",
+        "description": "Returns the WhatsApp number's Meta messaging tier, quality rating, daily limit and usage, and the recommended batch size and delay for the campaign. WhatsApp campaigns only; other campaigns get 400. Requires campaign view permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The campaign display ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "meta_quality": {
+                      "type": "object",
+                      "properties": {
+                        "tier": {
+                          "type": "string"
+                        },
+                        "tier_name": {
+                          "type": "string"
+                        },
+                        "quality_rating": {
+                          "type": "string"
+                        },
+                        "daily_limit": {
+                          "type": "integer"
+                        },
+                        "current_usage": {
+                          "type": "integer"
+                        },
+                        "remaining_quota": {
+                          "type": "integer"
+                        },
+                        "recommended_batch_size": {
+                          "type": "integer"
+                        },
+                        "recommended_delay": {
+                          "type": "number",
+                          "description": "Seconds between batches."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The campaign is not a WhatsApp campaign.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Meta quality data could not be fetched.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "fallback": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user may not view campaigns.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign or execution not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics/pause_execution": {
+      "patch": {
+        "tags": [
+          "Contact lists"
+        ],
+        "operationId": "pauseCampaignExecution",
+        "summary": "Pause execution",
+        "description": "Pauses an in-progress campaign execution.",
+        "responses": {
+          "200": {
+            "description": "Execution paused"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       }
     },
     "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics/real_time_progress": {
       "get": {
         "tags": [
-          "Campaigns Extended"
+          "Contact lists"
         ],
         "operationId": "getCampaignRealTimeProgress",
         "summary": "Real-time progress",
@@ -173,23 +1890,104 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       }
     },
-    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics/pause_execution": {
+    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics/resume_campaign": {
       "patch": {
         "tags": [
-          "Campaigns Extended"
+          "Campaign results"
         ],
-        "operationId": "pauseCampaignExecution",
-        "summary": "Pause execution",
-        "description": "Pauses an in-progress campaign execution.",
+        "operationId": "api-v1-accounts-campaign_analytics-resume_campaign",
+        "summary": "Resume a campaign",
+        "description": "Resumes a paused run in the background, resumes or reactivates a paused or cancelled schedule, or starts a new run of a one-off campaign. Needs campaign manage permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The campaign display ID.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Execution paused"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The campaign cannot be resumed, or starting it failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
-            "$ref": "#/components/responses/unauthorized"
+            "description": "The user may not manage campaigns.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign or execution not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -197,7 +1995,7 @@
     "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_analytics/resume_execution": {
       "patch": {
         "tags": [
-          "Campaigns Extended"
+          "Contact lists"
         ],
         "operationId": "resumeCampaignExecution",
         "summary": "Resume execution",
@@ -209,17 +2007,41 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       }
     },
-    "/api/v1/accounts/{account_id}/campaigns/{campaign_id}/campaign_audience/upload_csv": {
+    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_audience/preview_csv": {
       "post": {
         "tags": [
-          "Campaigns Extended"
+          "Campaign audience"
         ],
-        "operationId": "uploadCampaignAudienceCsv",
-        "summary": "Upload CSV audience",
-        "description": "Upload a CSV file to set the audience for a campaign.",
+        "operationId": "api-v1-accounts-campaign_audience-preview_csv-post",
+        "summary": "Preview a campaign audience CSV for a campaign",
+        "description": "Parses an uploaded CSV without saving anything and returns the headers, the first 50 unique rows, and row, unique and duplicate counts (deduplicated by `phone_number`). Requires campaign management permission. Same as the account-level preview; the campaign in the path is not used.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Campaign display ID (not used)",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -232,8 +2054,8 @@
                 "properties": {
                   "file": {
                     "type": "string",
-                    "format": "binary",
-                    "description": "CSV file with contact phone numbers"
+                    "description": "CSV file with a `phone_number` column",
+                    "format": "binary"
                   }
                 }
               }
@@ -242,13 +2064,92 @@
         },
         "responses": {
           "200": {
-            "description": "CSV uploaded and audience set"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "headers": {
+                      "type": "array",
+                      "description": "CSV header names, normalized to snake_case symbols",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "preview": {
+                      "type": "array",
+                      "description": "First 50 unique rows (deduplicated by `phone_number`)",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "total_rows": {
+                      "type": "integer"
+                    },
+                    "valid_contacts": {
+                      "type": "integer",
+                      "description": "Unique rows with a `phone_number`"
+                    },
+                    "duplicate_contacts": {
+                      "type": "integer"
+                    },
+                    "file_info": {
+                      "type": "object",
+                      "properties": {
+                        "filename": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "integer",
+                          "description": "Bytes"
+                        },
+                        "content_type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing file, wrong file type or malformed CSV",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/unauthorized"
           },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
+          "500": {
+            "description": "Preview failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -256,7 +2157,7 @@
     "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_scheduler": {
       "get": {
         "tags": [
-          "Campaigns Extended"
+          "Contact lists"
         ],
         "operationId": "getCampaignScheduler",
         "summary": "Show campaign schedule",
@@ -278,235 +2179,1275 @@
           "404": {
             "$ref": "#/components/responses/not_found"
           }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/campaign_scheduler": {
-      "post": {
-        "tags": [
-          "Campaigns Extended"
-        ],
-        "operationId": "createCampaignScheduler",
-        "summary": "Create campaign schedule",
-        "description": "Creates a scheduler entry for a campaign.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/campaign_scheduler_create"
-              }
-            }
-          }
         },
-        "responses": {
-          "201": {
-            "description": "Scheduler created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/campaign_scheduler"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
+        "security": [
+          {
+            "userApiKey": []
           }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/campaign_contact_lists": {
-      "get": {
-        "tags": [
-          "Campaigns Extended"
-        ],
-        "operationId": "listCampaignContactLists",
-        "summary": "List contact lists",
-        "description": "Returns all campaign contact lists for the account.",
-        "responses": {
-          "200": {
-            "description": "Contact lists",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/campaign_contact_list"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          }
-        }
+        ]
       },
       "post": {
         "tags": [
-          "Campaigns Extended"
+          "Campaign schedule"
         ],
-        "operationId": "createCampaignContactList",
-        "summary": "Create contact list",
-        "description": "Creates a new campaign contact list.",
+        "operationId": "api-v1-accounts-campaign_scheduler-create",
+        "summary": "Schedule a campaign",
+        "description": "Creates the schedule for the campaign in the path, replacing any previous schedule, and aligns the campaign `scheduled_at` with it. The scheduler starts the run once `scheduled_at` is due. Requires campaign management permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Campaign display ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/campaign_contact_list_create"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Contact list created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/campaign_contact_list"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/campaign_contact_lists/upload_csv": {
-      "post": {
-        "tags": [
-          "Campaigns Extended"
-        ],
-        "operationId": "uploadCampaignContactListCsv",
-        "summary": "Upload contact list CSV",
-        "description": "Upload a CSV file to bulk-create a contact list.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
               "schema": {
                 "type": "object",
                 "required": [
-                  "file"
+                  "scheduler"
                 ],
                 "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "name": {
-                    "type": "string",
-                    "description": "Name for the contact list"
+                  "scheduler": {
+                    "type": "object",
+                    "required": [
+                      "schedule_type",
+                      "scheduled_at"
+                    ],
+                    "properties": {
+                      "schedule_type": {
+                        "type": "string",
+                        "enum": [
+                          "one_time",
+                          "recurring"
+                        ]
+                      },
+                      "scheduled_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "First run time"
+                      },
+                      "recurrence_pattern": {
+                        "type": "string",
+                        "description": "Required when `schedule_type` is `recurring`",
+                        "enum": [
+                          "daily",
+                          "weekly",
+                          "monthly",
+                          "yearly"
+                        ]
+                      },
+                      "recurrence_interval": {
+                        "type": "integer",
+                        "description": "Repeat every N patterns (greater than 0)"
+                      },
+                      "recurrence_end_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Stop recurring after this time"
+                      },
+                      "business_hours_only": {
+                        "type": "boolean"
+                      },
+                      "timezone": {
+                        "type": "string",
+                        "example": "Asia/Riyadh"
+                      },
+                      "quiet_hours_start": {
+                        "type": "string",
+                        "description": "Time of day, HH:MM",
+                        "example": "22:00"
+                      },
+                      "quiet_hours_end": {
+                        "type": "string",
+                        "description": "Time of day, HH:MM",
+                        "example": "08:00"
+                      },
+                      "max_retry_attempts": {
+                        "type": "integer"
+                      },
+                      "retry_interval": {
+                        "type": "integer",
+                        "description": "Minutes between retries"
+                      },
+                      "weekdays": {
+                        "type": "array",
+                        "description": "Weekdays for weekly recurrence",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
                   }
                 }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "CSV uploaded"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/scheduled_messages": {
-      "get": {
-        "tags": [
-          "Scheduled Messages"
-        ],
-        "operationId": "listScheduledMessages",
-        "summary": "List scheduled messages",
-        "description": "Returns scheduled messages with optional filters.",
-        "parameters": [
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "pending",
-                "sent",
-                "cancelled",
-                "failed"
-              ]
-            }
-          },
-          {
-            "name": "conversation_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "contact_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Scheduled messages list",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/scheduled_message"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Scheduled Messages"
-        ],
-        "operationId": "createScheduledMessage",
-        "summary": "Create scheduled message",
-        "description": "Schedules a message for future delivery.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/scheduled_message_create"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Scheduled message created",
+            "description": "Scheduled",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/scheduled_message"
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "schedule": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "schedule_type": {
+                          "type": "string",
+                          "enum": [
+                            "one_time",
+                            "recurring"
+                          ]
+                        },
+                        "scheduled_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "scheduled",
+                            "running",
+                            "paused",
+                            "cancelled",
+                            "completed"
+                          ]
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "example": "Asia/Riyadh"
+                        },
+                        "recurrence_pattern": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "daily",
+                            "weekly",
+                            "monthly",
+                            "yearly"
+                          ]
+                        },
+                        "recurrence_interval": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "recurrence_end_date": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "business_hours_only": {
+                          "type": "boolean"
+                        },
+                        "quiet_hours_start": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "Time of day (date part is a placeholder)"
+                        },
+                        "quiet_hours_end": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "Time of day (date part is a placeholder)"
+                        },
+                        "weekdays": {
+                          "type": "array",
+                          "description": "Weekdays for weekly recurrence",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "last_executed_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "next_execution_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not allowed to manage campaigns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Schedule validation failed (or the campaign cannot be rescheduled, e.g. it is completed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Campaign schedule"
+        ],
+        "operationId": "api-v1-accounts-campaign_scheduler-update",
+        "summary": "Reschedule a campaign",
+        "description": "Updates the campaign's schedule in place (creating it if the campaign has none) and aligns the campaign `scheduled_at` with it. Nothing is enqueued: the scheduler starts the run once the new `scheduled_at` is due, and a run queued before the schedule moved later is skipped. The schedule status is unchanged (a paused schedule stays paused). Send only the fields to change. Requires campaign management permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Campaign display ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "scheduler"
+                ],
+                "properties": {
+                  "scheduler": {
+                    "type": "object",
+                    "properties": {
+                      "schedule_type": {
+                        "type": "string",
+                        "enum": [
+                          "one_time",
+                          "recurring"
+                        ]
+                      },
+                      "scheduled_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "First run time"
+                      },
+                      "recurrence_pattern": {
+                        "type": "string",
+                        "description": "Required when `schedule_type` is `recurring`",
+                        "enum": [
+                          "daily",
+                          "weekly",
+                          "monthly",
+                          "yearly"
+                        ]
+                      },
+                      "recurrence_interval": {
+                        "type": "integer",
+                        "description": "Repeat every N patterns (greater than 0)"
+                      },
+                      "recurrence_end_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Stop recurring after this time"
+                      },
+                      "business_hours_only": {
+                        "type": "boolean"
+                      },
+                      "timezone": {
+                        "type": "string",
+                        "example": "Asia/Riyadh"
+                      },
+                      "quiet_hours_start": {
+                        "type": "string",
+                        "description": "Time of day, HH:MM",
+                        "example": "22:00"
+                      },
+                      "quiet_hours_end": {
+                        "type": "string",
+                        "description": "Time of day, HH:MM",
+                        "example": "08:00"
+                      },
+                      "max_retry_attempts": {
+                        "type": "integer"
+                      },
+                      "retry_interval": {
+                        "type": "integer",
+                        "description": "Minutes between retries"
+                      },
+                      "weekdays": {
+                        "type": "array",
+                        "description": "Weekdays for weekly recurrence",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Schedule updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "schedule": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "schedule_type": {
+                          "type": "string",
+                          "enum": [
+                            "one_time",
+                            "recurring"
+                          ]
+                        },
+                        "scheduled_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "scheduled",
+                            "running",
+                            "paused",
+                            "cancelled",
+                            "completed"
+                          ]
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "example": "Asia/Riyadh"
+                        },
+                        "recurrence_pattern": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "daily",
+                            "weekly",
+                            "monthly",
+                            "yearly"
+                          ]
+                        },
+                        "recurrence_interval": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "recurrence_end_date": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "business_hours_only": {
+                          "type": "boolean"
+                        },
+                        "quiet_hours_start": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "Time of day (date part is a placeholder)"
+                        },
+                        "quiet_hours_end": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "Time of day (date part is a placeholder)"
+                        },
+                        "weekdays": {
+                          "type": "array",
+                          "description": "Weekdays for weekly recurrence",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "last_executed_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "next_execution_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not allowed to manage campaigns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Campaign schedule"
+        ],
+        "operationId": "api-v1-accounts-campaign_scheduler-destroy",
+        "summary": "Delete a campaign schedule",
+        "description": "Deletes the schedule attached to a campaign. Requires campaign management permission. The campaign itself is kept.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Campaign display ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not allowed to manage campaigns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign or schedule not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Delete failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_scheduler/cancel": {
+      "patch": {
+        "tags": [
+          "Campaign schedule"
+        ],
+        "operationId": "api-v1-accounts-campaign_scheduler-cancel",
+        "summary": "Cancel a campaign schedule",
+        "description": "Cancels a scheduled, running or paused schedule and disables the campaign. Requires campaign management permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Campaign display ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "schedule": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "schedule_type": {
+                          "type": "string",
+                          "enum": [
+                            "one_time",
+                            "recurring"
+                          ]
+                        },
+                        "scheduled_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "scheduled",
+                            "running",
+                            "paused",
+                            "cancelled",
+                            "completed"
+                          ]
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "example": "Asia/Riyadh"
+                        },
+                        "recurrence_pattern": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "daily",
+                            "weekly",
+                            "monthly",
+                            "yearly"
+                          ]
+                        },
+                        "recurrence_interval": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "recurrence_end_date": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "business_hours_only": {
+                          "type": "boolean"
+                        },
+                        "quiet_hours_start": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "Time of day (date part is a placeholder)"
+                        },
+                        "quiet_hours_end": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "Time of day (date part is a placeholder)"
+                        },
+                        "weekdays": {
+                          "type": "array",
+                          "description": "Weekdays for weekly recurrence",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "last_executed_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "next_execution_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not allowed to manage campaigns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign or schedule not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The schedule is not in a state that allows cancel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_scheduler/pause": {
+      "patch": {
+        "tags": [
+          "Campaign schedule"
+        ],
+        "operationId": "api-v1-accounts-campaign_scheduler-pause",
+        "summary": "Pause a campaign schedule",
+        "description": "Pauses a scheduled or running campaign schedule. Requires campaign management permission. Pausing holds the schedule: the scheduler skips it until it is resumed.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Campaign display ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "schedule": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "schedule_type": {
+                          "type": "string",
+                          "enum": [
+                            "one_time",
+                            "recurring"
+                          ]
+                        },
+                        "scheduled_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "scheduled",
+                            "running",
+                            "paused",
+                            "cancelled",
+                            "completed"
+                          ]
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "example": "Asia/Riyadh"
+                        },
+                        "recurrence_pattern": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "daily",
+                            "weekly",
+                            "monthly",
+                            "yearly"
+                          ]
+                        },
+                        "recurrence_interval": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "recurrence_end_date": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "business_hours_only": {
+                          "type": "boolean"
+                        },
+                        "quiet_hours_start": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "Time of day (date part is a placeholder)"
+                        },
+                        "quiet_hours_end": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "Time of day (date part is a placeholder)"
+                        },
+                        "weekdays": {
+                          "type": "array",
+                          "description": "Weekdays for weekly recurrence",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "last_executed_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "next_execution_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not allowed to manage campaigns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign or schedule not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The schedule is not in a state that allows pause",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{id}/campaign_scheduler/resume": {
+      "patch": {
+        "tags": [
+          "Campaign schedule"
+        ],
+        "operationId": "api-v1-accounts-campaign_scheduler-resume",
+        "summary": "Resume a campaign schedule",
+        "description": "Resumes a paused schedule. A one-time schedule whose time has passed is moved to five minutes from now. Requires campaign management permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Campaign display ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "schedule": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "schedule_type": {
+                          "type": "string",
+                          "enum": [
+                            "one_time",
+                            "recurring"
+                          ]
+                        },
+                        "scheduled_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "scheduled",
+                            "running",
+                            "paused",
+                            "cancelled",
+                            "completed"
+                          ]
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "example": "Asia/Riyadh"
+                        },
+                        "recurrence_pattern": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "daily",
+                            "weekly",
+                            "monthly",
+                            "yearly"
+                          ]
+                        },
+                        "recurrence_interval": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "recurrence_end_date": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "business_hours_only": {
+                          "type": "boolean"
+                        },
+                        "quiet_hours_start": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "Time of day (date part is a placeholder)"
+                        },
+                        "quiet_hours_end": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "Time of day (date part is a placeholder)"
+                        },
+                        "weekdays": {
+                          "type": "array",
+                          "description": "Weekdays for weekly recurrence",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "last_executed_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "next_execution_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not allowed to manage campaigns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Campaign or schedule not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The schedule is not in a state that allows resume",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/campaigns/{id}/csv_size_warning": {
+      "get": {
+        "tags": [
+          "Campaigns"
+        ],
+        "operationId": "api-v1-accounts-campaigns-csv_size_warning",
+        "summary": "Check a CSV audience against the daily limit",
+        "description": "For a WhatsApp campaign with a CSV audience, compares the number of CSV rows with the sending number's remaining daily messaging quota and warns when the campaign will have to pause until the next day. Returns `warning:false` with a message when the campaign has no CSV data. Requires the campaigns feature and campaign management permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Campaign display id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "csv_size_warning": {
+                      "type": "object",
+                      "properties": {
+                        "warning": {
+                          "type": "boolean",
+                          "description": "True when the CSV is larger than the remaining daily quota."
+                        },
+                        "csv_size": {
+                          "type": "integer"
+                        },
+                        "daily_limit": {
+                          "type": "integer",
+                          "description": "Daily messaging limit of the sending number (its Meta tier)."
+                        },
+                        "current_usage": {
+                          "type": "integer"
+                        },
+                        "remaining_quota": {
+                          "type": "integer"
+                        },
+                        "excess_contacts": {
+                          "type": "integer",
+                          "description": "Rows over the remaining quota (only when `warning` is true)."
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Human-readable explanation (when `warning` is true, or when no CSV data exists)."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The campaign is not a WhatsApp campaign",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -514,26 +3455,23 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/scheduled_messages/{id}/cancel": {
-      "post": {
-        "tags": [
-          "Scheduled Messages"
-        ],
-        "operationId": "cancelScheduledMessage",
-        "summary": "Cancel scheduled message",
-        "description": "Cancels a pending scheduled message.",
-        "responses": {
-          "200": {
-            "description": "Scheduled message cancelled"
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
+          "403": {
+            "description": "The campaigns feature is not enabled for the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "redirect_to": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "$ref": "#/components/responses/not_found"
@@ -541,10 +3479,36 @@
         }
       }
     },
+    "/api/v1/accounts/{account_id}/campaigns/{id}/trigger": {
+      "post": {
+        "tags": [
+          "Contact lists"
+        ],
+        "operationId": "triggerCampaign",
+        "summary": "Trigger a campaign",
+        "description": "Manually trigger execution of a campaign.",
+        "responses": {
+          "200": {
+            "description": "Campaign triggered successfully"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
     "/api/v2/accounts/{account_id}/outbound_reports": {
       "get": {
         "tags": [
-          "Outbound Reports"
+          "Outbound reports"
         ],
         "operationId": "getOutboundReportsTimeseries",
         "summary": "Outbound message timeseries",
@@ -612,68 +3576,18 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           }
-        }
-      }
-    },
-    "/api/v2/accounts/{account_id}/outbound_reports/summary": {
-      "get": {
-        "tags": [
-          "Outbound Reports"
-        ],
-        "operationId": "getOutboundReportsSummary",
-        "summary": "Outbound reports summary",
-        "description": "Returns aggregate totals for sent, delivered, read, and failed outbound messages.",
-        "parameters": [
+        },
+        "security": [
           {
-            "name": "since",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "until",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "campaign_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "template_name",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
+            "userApiKey": []
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "Summary totals",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/outbound_report_summary"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          }
-        }
+        ]
       }
     },
     "/api/v2/accounts/{account_id}/outbound_reports/by_template": {
       "get": {
         "tags": [
-          "Outbound Reports"
+          "Outbound reports"
         ],
         "operationId": "getOutboundReportsByTemplate",
         "summary": "By-template breakdown",
@@ -711,13 +3625,105 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v2/accounts/{account_id}/outbound_reports/campaigns": {
+      "get": {
+        "tags": [
+          "Outbound reports"
+        ],
+        "operationId": "api-v2-accounts-outbound_reports-campaigns",
+        "summary": "List campaigns for the outbound report filter",
+        "description": "Returns the account's campaigns, newest first, as options for the outbound report campaign filter. Requires report access (administrator or a custom role with `report_manage`) and answers 403 when the outbound report page is hidden for the user.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "channel_type",
+            "in": "query",
+            "description": "Only campaigns whose inbox is of this channel family.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "whatsapp",
+                "sms"
+              ]
+            }
+          },
+          {
+            "name": "inbox_id",
+            "in": "query",
+            "description": "Only campaigns sent from this inbox.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "display_id": {
+                        "type": "integer"
+                      },
+                      "inbox_id": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "description": "Report page hidden for this user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v2/accounts/{account_id}/outbound_reports/export_csv": {
       "get": {
         "tags": [
-          "Outbound Reports"
+          "Outbound reports"
         ],
         "operationId": "exportOutboundReportsCsv",
         "summary": "Export CSV",
@@ -767,48 +3773,619 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v2/accounts/{account_id}/outbound_reports/messages": {
+      "get": {
+        "tags": [
+          "Outbound reports"
+        ],
+        "operationId": "api-v2-accounts-outbound_reports-messages",
+        "summary": "List outbound messages",
+        "description": "Returns one page of the outbound message log, newest first, merging campaign messages and manually sent template messages within the time window. Requires report access (administrator or a custom role with `report_manage`) and answers 403 when the outbound report page is hidden for the user.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": true,
+            "description": "Window start as a Unix timestamp (seconds).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": true,
+            "description": "Window end as a Unix timestamp (seconds).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "channel_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "whatsapp",
+                "sms"
+              ]
+            }
+          },
+          {
+            "name": "inbox_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "campaign_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "template_name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_campaigns",
+            "in": "query",
+            "description": "When true, only manual (non-campaign) template sends are returned.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sent",
+                "delivered",
+                "read",
+                "failed"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Search text. Phone-like input matches phone numbers by digits; any text also matches template parameter values of manual sends.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Page size, clamped to 1-100.",
+            "schema": {
+              "type": "integer",
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "Prefixed source id, `campaign_message:<id>` or `message:<id>`."
+                          },
+                          "phone_number": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "contact_name": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "sent_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "delivered_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "read_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "failed_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "failure_category": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "error_code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "campaign_id": {
+                            "type": "integer",
+                            "nullable": true,
+                            "description": "Null for manual template sends."
+                          },
+                          "campaign_name": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "template_name": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "template_values": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Comma-separated template parameter values (manual sends only)."
+                          },
+                          "conversation_id": {
+                            "type": "integer",
+                            "description": "Conversation display id (manual sends only)."
+                          }
+                        }
+                      }
+                    },
+                    "total_count": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "per_page": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "description": "Report page hidden for this user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/accounts/{account_id}/outbound_reports/summary": {
+      "get": {
+        "tags": [
+          "Outbound reports"
+        ],
+        "operationId": "getOutboundReportsSummary",
+        "summary": "Outbound reports summary",
+        "description": "Returns aggregate totals for sent, delivered, read, and failed outbound messages.",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "campaign_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "template_name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Summary totals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/outbound_report_summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v2/accounts/{account_id}/outbound_reports/template_names": {
+      "get": {
+        "tags": [
+          "Outbound reports"
+        ],
+        "operationId": "api-v2-accounts-outbound_reports-template_names",
+        "summary": "List template names for the outbound report filter",
+        "description": "Returns the distinct WhatsApp template names used by the account's campaigns, sorted alphabetically, as options for the outbound report template filter. Requires report access (administrator or a custom role with `report_manage`) and answers 403 when the outbound report page is hidden for the user.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "channel_type",
+            "in": "query",
+            "description": "Only campaigns whose inbox is of this channel family.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "whatsapp",
+                "sms"
+              ]
+            }
+          },
+          {
+            "name": "inbox_id",
+            "in": "query",
+            "description": "Only campaigns sent from this inbox.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "The template name (same as `name`)."
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "description": "Report page hidden for this user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/accounts/{account_id}/outbound_reports/whatsapp_cost": {
+      "get": {
+        "tags": [
+          "Outbound reports"
+        ],
+        "operationId": "api-v2-accounts-outbound_reports-whatsapp_cost",
+        "summary": "Get WhatsApp costs by source",
+        "description": "Splits the WhatsApp cost of a period between campaigns, bots, agents and other traffic. The parts always add up to the total. Administrators only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": true,
+            "description": "Start of the period, in Unix seconds.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": true,
+            "description": "End of the period, in Unix seconds.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "inbox_id",
+            "in": "query",
+            "required": false,
+            "description": "Only this inbox.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "meta_currency": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "total": {
+                      "type": "object",
+                      "properties": {
+                        "entries": {
+                          "type": "integer",
+                          "description": "Number of billed messages and calls."
+                        },
+                        "cost_micros": {
+                          "type": "integer",
+                          "description": "Amount charged to the wallet, or accrued for postpaid accounts, in millionths of `currency`."
+                        },
+                        "meta_cost_micros": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Estimate of what Meta bills the customer directly, in millionths of `meta_currency`; null without such traffic."
+                        },
+                        "unpriced": {
+                          "type": "integer",
+                          "description": "Entries billed by Meta that have no known rate."
+                        }
+                      }
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "campaign",
+                              "bot",
+                              "agent",
+                              "other"
+                            ]
+                          },
+                          "entries": {
+                            "type": "integer",
+                            "description": "Number of billed messages and calls."
+                          },
+                          "cost_micros": {
+                            "type": "integer",
+                            "description": "Amount charged to the wallet, or accrued for postpaid accounts, in millionths of `currency`."
+                          },
+                          "meta_cost_micros": {
+                            "type": "integer",
+                            "nullable": true,
+                            "description": "Estimate of what Meta bills the customer directly, in millionths of `meta_currency`; null without such traffic."
+                          },
+                          "unpriced": {
+                            "type": "integer",
+                            "description": "Entries billed by Meta that have no known rate."
+                          }
+                        }
+                      }
+                    },
+                    "agents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "entries": {
+                            "type": "integer",
+                            "description": "Number of billed messages and calls."
+                          },
+                          "cost_micros": {
+                            "type": "integer",
+                            "description": "Amount charged to the wallet, or accrued for postpaid accounts, in millionths of `currency`."
+                          },
+                          "meta_cost_micros": {
+                            "type": "integer",
+                            "nullable": true,
+                            "description": "Estimate of what Meta bills the customer directly, in millionths of `meta_currency`; null without such traffic."
+                          },
+                          "unpriced": {
+                            "type": "integer",
+                            "description": "Entries billed by Meta that have no known rate."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
   },
   "components": {
     "securitySchemes": {
+      "userBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using a user API token from **Profile Settings**."
+      },
+      "agentBotBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using an agent bot token from **Settings → Agent Bots**."
+      },
+      "platformAppBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using the platform token you get from us."
+      },
       "userApiKey": {
         "type": "apiKey",
         "in": "header",
         "name": "api_access_token",
-        "description": "All API requests must include the `api_access_token` header with a valid agent or administrator token."
+        "description": "Find your API token in **Profile Settings**. The `api_access_token` header remains supported, but will be deprecated in a future release. For new integrations, use Bearer authentication."
+      },
+      "agentBotApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your agent bot token in **Settings → Agent Bots**. Agent bot tokens can access only bot-permitted APIs."
+      },
+      "platformAppApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "The platform token you get from us. Platform app tokens can provision agent bots, accounts, users, and roles."
       }
     },
     "parameters": {
       "account_id": {
+        "in": "path",
         "name": "account_id",
-        "in": "path",
-        "required": true,
         "schema": {
           "type": "integer"
         },
-        "description": "Numeric ID of the account"
-      },
-      "id": {
-        "name": "id",
-        "in": "path",
         "required": true,
-        "schema": {
-          "type": "integer"
-        },
-        "description": "Numeric ID of the resource"
+        "description": "The numeric ID of the account"
       }
     },
     "responses": {
-      "unauthorized": {
-        "description": "Authentication failed \u2013 invalid or missing api_access_token"
-      },
       "not_found": {
         "description": "Resource not found"
       },
+      "unauthorized": {
+        "description": "Authentication failed – invalid or missing api_access_token"
+      },
       "unprocessable": {
-        "description": "Unprocessable entity \u2013 validation errors",
+        "description": "Unprocessable entity – validation errors",
         "content": {
           "application/json": {
             "schema": {
@@ -827,6 +4404,115 @@
       }
     },
     "schemas": {
+      "campaign": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Account-scoped campaign ID. Use this value in campaign API paths."
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "account_id": {
+            "type": "integer"
+          },
+          "inbox": {
+            "$ref": "#/components/schemas/inbox"
+          },
+          "sender": {
+            "type": "object",
+            "description": "Sender details, or an empty object when no sender is assigned.",
+            "additionalProperties": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "template_params": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          },
+          "campaign_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "processing",
+              "completed"
+            ]
+          },
+          "campaign_type": {
+            "type": "string",
+            "enum": [
+              "ongoing",
+              "one_off"
+            ],
+            "description": "Derived from the inbox type; website campaigns are ongoing and supported messaging campaigns are one-off."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "scheduled_at": {
+            "type": "integer",
+            "description": "Scheduled time in Unix seconds. Only present for one-off campaigns."
+          },
+          "started_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Start time in Unix seconds. Only present for one-off campaigns."
+          },
+          "completed_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Completion time in Unix seconds. Only present for one-off campaigns."
+          },
+          "audience": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Audience for a one-off campaign. Only present for one-off campaigns.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "trigger_rules": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "trigger_only_during_business_hours": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "campaign_analytics": {
         "type": "object",
         "properties": {
@@ -880,78 +4566,6 @@
           }
         }
       },
-      "campaign_scheduler": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "campaign_id": {
-            "type": "integer"
-          },
-          "schedule_type": {
-            "type": "string",
-            "enum": [
-              "once",
-              "recurring"
-            ]
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "timezone": {
-            "type": "string",
-            "example": "Asia/Riyadh"
-          },
-          "recurrence_pattern": {
-            "type": "string",
-            "example": "weekly"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "campaign_scheduler_create": {
-        "type": "object",
-        "required": [
-          "campaign_id",
-          "schedule_type",
-          "scheduled_at",
-          "timezone"
-        ],
-        "properties": {
-          "campaign_id": {
-            "type": "integer"
-          },
-          "schedule_type": {
-            "type": "string",
-            "enum": [
-              "once",
-              "recurring"
-            ]
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "timezone": {
-            "type": "string",
-            "example": "Asia/Riyadh"
-          },
-          "recurrence_pattern": {
-            "type": "string",
-            "enum": [
-              "daily",
-              "weekly",
-              "monthly"
-            ],
-            "description": "Required when schedule_type is recurring"
-          }
-        }
-      },
       "campaign_contact_list": {
         "type": "object",
         "properties": {
@@ -994,826 +4608,589 @@
           }
         }
       },
-      "whatsapp_template": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "MARKETING",
-              "UTILITY",
-              "AUTHENTICATION"
-            ]
-          },
-          "language": {
-            "type": "string",
-            "example": "en_US"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "pending",
-              "approved",
-              "rejected",
-              "paused"
-            ]
-          },
-          "whatsapp_channel_id": {
-            "type": "integer"
-          },
-          "parameter_format": {
-            "type": "string",
-            "enum": [
-              "named",
-              "positional"
-            ]
-          },
-          "components": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/whatsapp_template_component"
-            }
-          },
-          "variable_mappings": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "whatsapp_template_create": {
+      "campaign_create_payload": {
         "type": "object",
         "required": [
-          "name",
-          "category",
-          "language",
-          "whatsapp_channel_id"
+          "campaign"
         ],
         "properties": {
-          "name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "MARKETING",
-              "UTILITY",
-              "AUTHENTICATION"
+          "campaign": {
+            "description": "Choose the variant matching the inbox referenced by inbox_id. The channel type is stored on the inbox and cannot be inferred from this request by a schema validator. These variants describe the inputs needed for delivery; creation can accept incomplete inputs without guaranteeing that the campaign will send.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/campaign_fields"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "title",
+                  "inbox_id",
+                  "message"
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "title": "Website campaign",
+                    "description": "For a Website inbox, supply URL trigger rules. An audience is not required.",
+                    "type": "object",
+                    "required": [
+                      "trigger_rules"
+                    ],
+                    "properties": {
+                      "trigger_rules": {
+                        "type": "object",
+                        "required": [
+                          "url"
+                        ],
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "title": "SMS campaign",
+                    "description": "For an SMS or Twilio SMS inbox, supply at least one audience label.",
+                    "type": "object",
+                    "required": [
+                      "audience"
+                    ]
+                  },
+                  {
+                    "title": "WhatsApp campaign",
+                    "description": "For a WhatsApp Cloud inbox with campaigns enabled, supply audience labels and template parameters.",
+                    "type": "object",
+                    "required": [
+                      "audience",
+                      "template_params"
+                    ]
+                  }
+                ]
+              }
             ]
-          },
-          "language": {
-            "type": "string",
-            "example": "en_US"
-          },
-          "whatsapp_channel_id": {
-            "type": "integer"
-          },
-          "parameter_format": {
-            "type": "string",
-            "enum": [
-              "named",
-              "positional"
-            ],
-            "description": "Variable format style for body placeholders"
-          },
-          "components": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/whatsapp_template_component"
-            }
-          },
-          "variable_mappings": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Map of variable names to contact attribute paths"
           }
         }
       },
-      "whatsapp_template_component": {
+      "campaign_fields": {
         "type": "object",
         "properties": {
-          "type": {
+          "title": {
             "type": "string",
-            "enum": [
-              "HEADER",
-              "BODY",
-              "FOOTER",
-              "BUTTONS",
-              "CAROUSEL"
-            ]
+            "description": "Campaign title."
           },
-          "format": {
-            "type": "string",
-            "enum": [
-              "TEXT",
-              "IMAGE",
-              "VIDEO",
-              "DOCUMENT",
-              "AUDIO"
+          "description": {
+            "type": [
+              "string",
+              "null"
             ],
-            "description": "Applicable to HEADER type"
+            "description": "Internal description of the campaign."
           },
-          "text": {
-            "type": "string"
+          "inbox_id": {
+            "type": "integer",
+            "description": "ID of an inbox in this account. Supported inbox types are Website, Twilio SMS, SMS, and WhatsApp."
           },
-          "buttons": {
+          "sender_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "ID of a user in this account to use as the campaign sender."
+          },
+          "message": {
+            "type": "string",
+            "description": "Campaign message content."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether an ongoing website campaign is enabled. This does not cancel a scheduled one-off campaign."
+          },
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Scheduled time for a one-off campaign, as an ISO 8601 timestamp with timezone. Defaults to the current time when omitted; website campaigns ignore this field. Responses return Unix seconds instead.",
+            "example": "2027-01-15T10:00:00Z"
+          },
+          "audience": {
             "type": "array",
+            "minItems": 1,
+            "description": "Required when creating a one-off SMS or WhatsApp campaign. Provide at least one label from this account. Contacts matching any selected label are included. When updating, omit this field to retain the existing audience.",
             "items": {
               "type": "object",
+              "required": [
+                "type",
+                "id"
+              ],
               "properties": {
                 "type": {
                   "type": "string",
                   "enum": [
-                    "QUICK_REPLY",
-                    "URL",
-                    "PHONE_NUMBER",
-                    "COPY_CODE"
+                    "Label"
                   ]
                 },
-                "text": {
-                  "type": "string"
-                },
-                "url": {
-                  "type": "string"
-                },
-                "phone_number": {
-                  "type": "string"
+                "id": {
+                  "type": "integer",
+                  "description": "ID of a label in this account."
                 }
               }
             }
           },
-          "cards": {
+          "trigger_rules": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Website campaign trigger rules. Defaults to an empty object and can be omitted for a one-off campaign.",
+            "example": {
+              "url": "https://example.com/pricing",
+              "time_on_page": 10
+            }
+          },
+          "trigger_only_during_business_hours": {
+            "type": "boolean",
+            "description": "Restrict an ongoing website campaign to inbox business hours."
+          },
+          "template_params": {
+            "$ref": "#/components/schemas/campaign_whatsapp_template_params"
+          }
+        }
+      },
+      "campaign_scheduler": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "campaign_id": {
+            "type": "integer"
+          },
+          "schedule_type": {
+            "type": "string",
+            "enum": [
+              "once",
+              "recurring"
+            ]
+          },
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Asia/Riyadh"
+          },
+          "recurrence_pattern": {
+            "type": "string",
+            "example": "weekly"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "campaign_update_payload": {
+        "type": "object",
+        "required": [
+          "campaign"
+        ],
+        "properties": {
+          "campaign": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/campaign_fields"
+              }
+            ]
+          }
+        }
+      },
+      "campaign_whatsapp_template_params": {
+        "type": "object",
+        "required": [
+          "name",
+          "language"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Name of the approved template in the selected inbox's message_templates."
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Language code matching that template in the selected inbox.",
+            "example": "en"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Template namespace, when present in the selected template."
+          },
+          "category": {
+            "type": "string",
+            "description": "Category of the selected template."
+          },
+          "processed_params": {
+            "type": "object",
+            "description": "Values for the selected template's variables, grouped by component. Supply all parameters needed by that template. May be omitted for a template without variables. Body keys use positional numbers or the template's named parameters. Liquid expressions such as {{ contact.name }} are rendered separately for each recipient.",
+            "properties": {
+              "body": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "header": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Text parameter values or media_url, media_type, and optional media_name for a media header."
+              },
+              "footer": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "example": {
+              "body": {
+                "1": "{{ contact.name }}"
+              }
+            }
+          }
+        }
+      },
+      "inbox": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "ID of the inbox"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the inbox"
+          },
+          "website_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Website URL"
+          },
+          "page_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Facebook Page ID associated with the inbox"
+          },
+          "instagram_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Instagram account ID associated with the inbox"
+          },
+          "business_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "TikTok business ID associated with the inbox"
+          },
+          "provider_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Provider username or page name associated with the social inbox"
+          },
+          "profile_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "X profile ID associated with the inbox"
+          },
+          "line_channel_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "LINE channel ID associated with the inbox"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Email address associated with the inbox"
+          },
+          "bot_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Telegram bot name associated with the inbox"
+          },
+          "inbox_identifier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Public identifier associated with an API inbox"
+          },
+          "channel_type": {
+            "type": "string",
+            "description": "The type of the inbox"
+          },
+          "avatar_url": {
+            "type": "string",
+            "description": "The avatar image of the inbox"
+          },
+          "widget_color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Widget Color used for customization of the widget"
+          },
+          "website_token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Website Token"
+          },
+          "enable_auto_assignment": {
+            "type": "boolean",
+            "description": "The flag which shows whether Auto Assignment is enabled or not"
+          },
+          "web_widget_script": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Script used to load the website widget"
+          },
+          "welcome_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Welcome title to be displayed on the widget"
+          },
+          "welcome_tagline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Welcome tagline to be displayed on the widget"
+          },
+          "greeting_enabled": {
+            "type": "boolean",
+            "description": "The flag which shows whether greeting is enabled"
+          },
+          "greeting_message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A greeting message when the user starts the conversation"
+          },
+          "channel_id": {
+            "type": "number",
+            "description": "ID of the channel this inbox belongs to"
+          },
+          "working_hours_enabled": {
+            "type": "boolean",
+            "description": "The flag which shows whether working hours feature is enabled"
+          },
+          "enable_email_collect": {
+            "type": "boolean",
+            "description": "The flag to enable collecting email from contacts"
+          },
+          "csat_survey_enabled": {
+            "type": "boolean",
+            "description": "The flag to enable CSAT survey"
+          },
+          "auto_assignment_config": {
+            "type": "object",
+            "description": "Configuration settings for auto assignment"
+          },
+          "out_of_office_message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Message to show when agents are out of office"
+          },
+          "working_hours": {
             "type": "array",
-            "description": "Cards for CAROUSEL component type",
+            "description": "Configuration for working hours of the inbox",
             "items": {
               "type": "object",
               "properties": {
-                "components": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/whatsapp_template_component"
-                  }
+                "day_of_week": {
+                  "type": "number",
+                  "description": "Day of the week (0-6, where 0 is Sunday)"
+                },
+                "closed_all_day": {
+                  "type": "boolean",
+                  "description": "Whether the inbox is closed for the entire day"
+                },
+                "open_hour": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Hour when inbox opens (0-23)"
+                },
+                "open_minutes": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Minutes of the hour when inbox opens (0-59)"
+                },
+                "close_hour": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Hour when inbox closes (0-23)"
+                },
+                "close_minutes": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Minutes of the hour when inbox closes (0-59)"
+                },
+                "open_all_day": {
+                  "type": "boolean",
+                  "description": "Whether the inbox is open for the entire day"
                 }
               }
             }
-          }
-        }
-      },
-      "whatsapp_flow": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
           },
-          "name": {
-            "type": "string"
-          },
-          "status": {
+          "timezone": {
             "type": "string",
-            "enum": [
-              "draft",
-              "published",
-              "deprecated",
-              "blocked"
-            ]
-          },
-          "endpoint_uri": {
-            "type": "string"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "meta_flow_id": {
-            "type": "string"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "whatsapp_flow_create": {
-        "type": "object",
-        "required": [
-          "name",
-          "inbox_id"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "endpoint_uri": {
-            "type": "string"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "flow_json": {
-            "type": "object",
-            "description": "WhatsApp Flow JSON schema definition"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "appointment": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "service_id": {
-            "type": "integer"
-          },
-          "provider_id": {
-            "type": "integer"
-          },
-          "appointment_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "confirmed",
-              "completed",
-              "cancelled",
-              "rescheduled"
-            ]
-          },
-          "notes": {
-            "type": "string"
-          },
-          "cancellation_reason": {
-            "type": "string"
-          },
-          "conversation_id": {
-            "type": "integer"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "appointment_create": {
-        "type": "object",
-        "required": [
-          "contact_id",
-          "service_id",
-          "provider_id",
-          "appointment_at"
-        ],
-        "properties": {
-          "contact_id": {
-            "type": "integer"
-          },
-          "service_id": {
-            "type": "integer"
-          },
-          "provider_id": {
-            "type": "integer"
-          },
-          "appointment_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "notes": {
-            "type": "string"
-          },
-          "conversation_id": {
-            "type": "integer"
-          }
-        }
-      },
-      "appointment_service": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "duration_minutes": {
-            "type": "integer"
-          },
-          "default_price": {
-            "type": "number",
-            "format": "float"
-          },
-          "color": {
-            "type": "string",
-            "example": "#3B82F6"
-          },
-          "is_active": {
-            "type": "boolean"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "appointment_service_create": {
-        "type": "object",
-        "required": [
-          "name",
-          "duration_minutes"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "duration_minutes": {
-            "type": "integer"
-          },
-          "default_price": {
-            "type": "number",
-            "format": "float"
-          },
-          "color": {
-            "type": "string",
-            "example": "#3B82F6"
-          },
-          "is_active": {
-            "type": "boolean",
-            "default": true
-          }
-        }
-      },
-      "provider": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "specialty": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#10B981"
-          },
-          "is_active": {
-            "type": "boolean"
-          },
-          "service_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "provider_create": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "specialty": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#10B981"
-          },
-          "is_active": {
-            "type": "boolean",
-            "default": true
-          },
-          "service_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            },
-            "description": "IDs of services this provider offers"
-          }
-        }
-      },
-      "scheduled_message": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "content": {
-            "type": "string"
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "sent",
-              "cancelled",
-              "failed"
-            ]
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "conversation_id": {
-            "type": "integer"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "template_params": {
-            "type": "object"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "scheduled_message_create": {
-        "type": "object",
-        "required": [
-          "scheduled_at",
-          "inbox_id"
-        ],
-        "properties": {
-          "content": {
-            "type": "string",
-            "description": "Plain text message content"
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "conversation_id": {
-            "type": "integer"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "template_params": {
-            "type": "object",
-            "description": "WhatsApp template parameters if sending a template message"
-          }
-        }
-      },
-      "project": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#6366F1"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "completed",
-              "archived",
-              "on_hold"
-            ]
-          },
-          "deadline": {
-            "type": "string",
-            "format": "date"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "company_id": {
-            "type": "integer"
-          },
-          "tasks_count": {
-            "type": "integer"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "project_create": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#6366F1"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "completed",
-              "archived",
-              "on_hold"
-            ]
-          },
-          "deadline": {
-            "type": "string",
-            "format": "date"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "company_id": {
-            "type": "integer"
-          }
-        }
-      },
-      "project_task": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "project_id": {
-            "type": "integer"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "todo",
-              "in_progress",
-              "done"
-            ]
-          },
-          "assignee_id": {
-            "type": "integer"
-          },
-          "due_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "project_task_create": {
-        "type": "object",
-        "required": [
-          "title"
-        ],
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "todo",
-              "in_progress",
-              "done"
+            "description": "Timezone configuration for the inbox"
+          },
+          "callback_webhook_url": {
+            "type": [
+              "string",
+              "null"
             ],
-            "default": "todo"
+            "description": "Webhook URL for callbacks"
           },
-          "assignee_id": {
-            "type": "integer"
+          "allow_messages_after_resolved": {
+            "type": "boolean",
+            "description": "Whether to allow messages after a conversation is resolved"
           },
-          "due_at": {
+          "lock_to_single_conversation": {
+            "type": "boolean",
+            "description": "Whether to lock a contact to a single conversation"
+          },
+          "sender_name_type": {
             "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "internal_channel": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
+            "description": "Type of sender name to display (e.g., friendly)"
           },
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "channel_type": {
-            "type": "string",
-            "enum": [
-              "public",
-              "private",
-              "direct"
-            ]
-          },
-          "member_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "internal_channel_create": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "channel_type": {
-            "type": "string",
-            "enum": [
-              "public",
-              "private",
-              "direct"
+          "business_name": {
+            "type": [
+              "string",
+              "null"
             ],
-            "default": "public"
+            "description": "Business name associated with the inbox"
           },
-          "member_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          }
-        }
-      },
-      "internal_channel_message": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
+          "branded_email_layout": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Liquid HTML layout for branded email replies. Available to administrators for Email inbox show/update responses."
           },
-          "channel_id": {
-            "type": "integer"
+          "hmac_mandatory": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether HMAC verification is mandatory"
           },
-          "content": {
-            "type": "string"
-          },
-          "author_id": {
-            "type": "integer"
-          },
-          "pinned": {
-            "type": "boolean"
-          },
-          "attachments": {
-            "type": "array",
+          "selected_feature_flags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Selected feature flags for the inbox",
             "items": {
               "type": "string"
             }
           },
-          "created_at": {
+          "reply_time": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Expected reply time"
+          },
+          "messaging_service_sid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Messaging service SID for SMS providers"
+          },
+          "phone_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Phone number associated with the inbox"
+          },
+          "medium": {
             "type": "string",
-            "format": "date-time"
+            "description": "Medium of communication (e.g., sms, email)"
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Provider of the channel"
           }
         }
       },
-      "customer_pulse_entry": {
+      "outbound_report_summary": {
         "type": "object",
         "properties": {
-          "conversation_id": {
+          "total_sent": {
             "type": "integer"
           },
-          "sentiment": {
-            "type": "string",
-            "enum": [
-              "positive",
-              "neutral",
-              "negative"
-            ]
+          "total_delivered": {
+            "type": "integer"
           },
-          "score": {
+          "total_read": {
+            "type": "integer"
+          },
+          "total_failed": {
+            "type": "integer"
+          },
+          "delivery_rate": {
             "type": "number",
             "format": "float"
           },
-          "analyzed_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "agent_id": {
-            "type": "integer"
-          }
-        }
-      },
-      "customer_pulse_summary": {
-        "type": "object",
-        "properties": {
-          "total_analyzed": {
-            "type": "integer"
-          },
-          "positive_count": {
-            "type": "integer"
-          },
-          "neutral_count": {
-            "type": "integer"
-          },
-          "negative_count": {
-            "type": "integer"
-          },
-          "positive_percentage": {
-            "type": "number",
-            "format": "float"
-          },
-          "neutral_percentage": {
-            "type": "number",
-            "format": "float"
-          },
-          "negative_percentage": {
-            "type": "number",
-            "format": "float"
-          },
-          "average_score": {
+          "read_rate": {
             "type": "number",
             "format": "float"
           }
@@ -1844,31 +5221,6 @@
                 }
               }
             }
-          }
-        }
-      },
-      "outbound_report_summary": {
-        "type": "object",
-        "properties": {
-          "total_sent": {
-            "type": "integer"
-          },
-          "total_delivered": {
-            "type": "integer"
-          },
-          "total_read": {
-            "type": "integer"
-          },
-          "total_failed": {
-            "type": "integer"
-          },
-          "delivery_rate": {
-            "type": "number",
-            "format": "float"
-          },
-          "read_rate": {
-            "type": "number",
-            "format": "float"
           }
         }
       },

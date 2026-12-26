@@ -1,0 +1,2940 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Voxys Connect: Sending messages",
+    "description": "One endpoint to message customers on any channel, scheduled and proactive messages",
+    "version": "4.21.0"
+  },
+  "servers": [
+    {
+      "url": "https://connect.voxys.ai"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Outbound messages"
+    },
+    {
+      "name": "Scheduled Messages"
+    },
+    {
+      "name": "Proactive Messaging"
+    },
+    {
+      "name": "Do not contact list"
+    },
+    {
+      "name": "Stop words"
+    },
+    {
+      "name": "Documents"
+    }
+  ],
+  "paths": {
+    "/api/v1/accounts/{account_id}/compliance_settings": {
+      "get": {
+        "tags": [
+          "Stop words"
+        ],
+        "operationId": "api-v1-accounts-compliance_settings-show",
+        "summary": "Get compliance keyword settings",
+        "description": "Returns the opt-out, opt-in and data-erasure keywords and the replies sent for each, with built-in defaults for anything the account has not customised. Any account member can read them.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stop_keywords": {
+                      "type": "array",
+                      "description": "Words that opt the contact out of automated messages.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "start_keywords": {
+                      "type": "array",
+                      "description": "Words that opt the contact back in.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "delete_keywords": {
+                      "type": "array",
+                      "description": "Phrases that request erasure of the contact data.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "stop_reply": {
+                      "type": "object",
+                      "description": "Opt-out confirmation text keyed by language code (e.g. en, ar).",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "start_reply": {
+                      "type": "object",
+                      "description": "Opt-in confirmation per language code.",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "delete_reply": {
+                      "type": "object",
+                      "description": "Erasure confirmation per language code.",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Stop words"
+        ],
+        "operationId": "api-v1-accounts-compliance_settings-update",
+        "summary": "Update compliance keyword settings",
+        "description": "Changes the opt-out, opt-in and data-erasure keywords and replies. Only the fields sent are replaced; the change applies to the very next incoming message. Admin-only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "compliance_settings"
+                ],
+                "properties": {
+                  "compliance_settings": {
+                    "type": "object",
+                    "properties": {
+                      "stop_keywords": {
+                        "type": "array",
+                        "description": "Words that opt the contact out of automated messages.",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "start_keywords": {
+                        "type": "array",
+                        "description": "Words that opt the contact back in.",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "delete_keywords": {
+                        "type": "array",
+                        "description": "Phrases that request erasure of the contact data.",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "stop_reply": {
+                        "type": "object",
+                        "description": "Opt-out confirmation text keyed by language code (e.g. en, ar).",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "start_reply": {
+                        "type": "object",
+                        "description": "Opt-in confirmation per language code.",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "delete_reply": {
+                        "type": "object",
+                        "description": "Erasure confirmation per language code.",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The full saved settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stop_keywords": {
+                      "type": "array",
+                      "description": "Words that opt the contact out of automated messages.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "start_keywords": {
+                      "type": "array",
+                      "description": "Words that opt the contact back in.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "delete_keywords": {
+                      "type": "array",
+                      "description": "Phrases that request erasure of the contact data.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "stop_reply": {
+                      "type": "object",
+                      "description": "Opt-out confirmation text keyed by language code (e.g. en, ar).",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "start_reply": {
+                      "type": "object",
+                      "description": "Opt-in confirmation per language code.",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "delete_reply": {
+                      "type": "object",
+                      "description": "Erasure confirmation per language code.",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Caller is not an administrator",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "compliance_settings is missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/consent_events": {
+      "get": {
+        "tags": [
+          "Do not contact list"
+        ],
+        "operationId": "api-v1-accounts-consent_events-index",
+        "summary": "List the do-not-contact list",
+        "description": "Returns the current do-not-contact list (numbers whose latest consent event is an opt-out), 50 per page. Pass `history` to get every opt-in and opt-out event instead, newest first. Available to any account member.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "history",
+            "in": "query",
+            "required": false,
+            "description": "Any non-empty value returns the full event history instead of the current list.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Filter by a fragment of the phone number or email.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number (50 per page).",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "opt_in",
+                              "opt_out"
+                            ]
+                          },
+                          "phone_number": {
+                            "type": "string",
+                            "description": "Normalised phone number."
+                          },
+                          "email": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "channel": {
+                            "type": "string",
+                            "enum": [
+                              "any",
+                              "whatsapp",
+                              "sms",
+                              "email",
+                              "voice"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "stop_keyword",
+                              "start_keyword",
+                              "erasure_request",
+                              "agent",
+                              "import",
+                              "api",
+                              "meta_marketing",
+                              "complaint"
+                            ]
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "source_type": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Type of the record that triggered the event (for example a message), if any."
+                          },
+                          "source_id": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "contact": {
+                            "type": "object",
+                            "description": "Contact matched by phone number, if any.",
+                            "nullable": true,
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "actor": {
+                            "type": "object",
+                            "description": "User who recorded the event.",
+                            "nullable": true,
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total_count": {
+                          "type": "integer"
+                        },
+                        "current_page": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Do not contact list"
+        ],
+        "operationId": "api-v1-accounts-consent_events-create",
+        "summary": "Record an opt-out or opt-in",
+        "description": "Adds an opt-out (the default) or opt-in event for a phone number, linking it to the matching contact and emitting a contact opted-out/opted-in event. Administrators only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "opt_in",
+                            "opt_out"
+                          ]
+                        },
+                        "phone_number": {
+                          "type": "string",
+                          "description": "Normalised phone number."
+                        },
+                        "email": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "any",
+                            "whatsapp",
+                            "sms",
+                            "email",
+                            "voice"
+                          ]
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "stop_keyword",
+                            "start_keyword",
+                            "erasure_request",
+                            "agent",
+                            "import",
+                            "api",
+                            "meta_marketing",
+                            "complaint"
+                          ]
+                        },
+                        "note": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "source_type": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Type of the record that triggered the event (for example a message), if any."
+                        },
+                        "source_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "contact": {
+                          "type": "object",
+                          "description": "Contact matched by phone number, if any.",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "actor": {
+                          "type": "object",
+                          "description": "User who recorded the event.",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "consent_event": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "opt_in",
+                          "opt_out"
+                        ],
+                        "description": "`opt_in` records an opt-in; anything else records an opt-out."
+                      },
+                      "phone_number": {
+                        "type": "string",
+                        "description": "Phone number the event applies to."
+                      },
+                      "email": {
+                        "type": "string",
+                        "description": "Email to store with the event; defaults to the contact email."
+                      },
+                      "channel": {
+                        "type": "string",
+                        "enum": [
+                          "any",
+                          "whatsapp",
+                          "sms",
+                          "email",
+                          "voice"
+                        ],
+                        "default": "any",
+                        "description": "Channel the consent applies to."
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "stop_keyword",
+                          "start_keyword",
+                          "erasure_request",
+                          "agent",
+                          "import",
+                          "api",
+                          "meta_marketing",
+                          "complaint"
+                        ],
+                        "default": "agent",
+                        "description": "Why the event was recorded."
+                      },
+                      "note": {
+                        "type": "string",
+                        "description": "Free-text note."
+                      }
+                    },
+                    "required": [
+                      "phone_number"
+                    ]
+                  }
+                },
+                "required": [
+                  "consent_event"
+                ]
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/consent_events/check": {
+      "get": {
+        "tags": [
+          "Do not contact list"
+        ],
+        "operationId": "api-v1-accounts-consent_events-check",
+        "summary": "Check if a number is do-not-contact",
+        "description": "Tells you whether a phone number is currently on the do-not-contact list for a channel, for example before a dialer call. Available to any account member.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "phone",
+            "in": "query",
+            "required": true,
+            "description": "Phone number to check.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "description": "Channel to check; defaults to `any`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "any",
+                "whatsapp",
+                "sms",
+                "email",
+                "voice"
+              ],
+              "default": "any"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "phone_number": {
+                      "type": "string",
+                      "description": "Normalised phone number."
+                    },
+                    "do_not_contact": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The phone parameter is missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/consent_events/export": {
+      "get": {
+        "tags": [
+          "Do not contact list"
+        ],
+        "operationId": "api-v1-accounts-consent_events-export",
+        "summary": "Export the do-not-contact list",
+        "description": "Downloads the current do-not-contact list as CSV with columns phone_number, email, channel, reason, since and contact. Administrators only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/consent_events/import": {
+      "post": {
+        "tags": [
+          "Do not contact list"
+        ],
+        "operationId": "api-v1-accounts-consent_events-import",
+        "summary": "Import opt-outs from CSV",
+        "description": "Uploads a CSV (header row with `phone_number` or `phone`, optional `email` and `note` columns) and records an opt-out with reason `import` for every row that has a number. Administrators only. Processing is synchronous.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "added": {
+                      "type": "integer",
+                      "description": "Number of opt-outs recorded."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Missing file or an invalid row",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "CSV file."
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Note used for rows without a note column."
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/documents/preview": {
+      "post": {
+        "tags": [
+          "Documents"
+        ],
+        "operationId": "api-v1-accounts-documents-preview",
+        "summary": "Preview a document as PDF",
+        "description": "Renders a document definition with sample data as a PDF for the app builder's live preview. The definition is data only (nothing is evaluated); image blocks may only use the account's brand assets. Administrators only; needs the apps platform feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "document": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Document definition: blocks, labels and dot paths into `data`."
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Sample data to fill the document with."
+                  },
+                  "locale": {
+                    "type": "string",
+                    "description": "Rendering locale, e.g. `en` or `ar`."
+                  }
+                },
+                "required": [
+                  "document"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The rendered PDF.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The apps platform feature is not enabled (`feature_not_enabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error code or message."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The document definition is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/outbound_messages": {
+      "post": {
+        "tags": [
+          "Outbound messages"
+        ],
+        "operationId": "createOutboundMessage",
+        "summary": "Send or schedule a message to a recipient",
+        "description": "Sends — or schedules — one text, media or WhatsApp template message on an inbox, in a single call. The recipient\nis found or created inside the account from **exactly one** of `to.phone_number`, `to.email`, `to.identifier`,\n`to.contact_id` or `to.source_id`; its contact inbox and conversation are found or created too.\n\n**When to use it instead of `POST /conversations`.** `POST /conversations` already sends to a phone number in one\ncall. Use this endpoint when you need safe retries (`Idempotency-Key`), reuse of the contact's open conversation,\nan email or identifier recipient, a template by name and language, or a scheduled send. Both endpoints use the\nsame send path, so credit gates, opt-outs and delivery webhooks behave the same.\n\n**Idempotency.** Send an `Idempotency-Key` header (1–255 printable ASCII characters) and retry with the same key\nafter a timeout or network error. The key is unique per account and kept for 7 days:\n- the same key and the same body returns the stored result with HTTP 200, the header `Idempotent-Replayed: true`\n  and `\"replayed\": true` — nothing is sent twice (refusals such as `template_not_found` are replayed as well);\n- the same key with a different body returns 422 `idempotency_key_reused`;\n- the same key while the first request is still running returns 409 `request_in_progress` with `Retry-After: 2`;\n- a transient refusal (`attachment_fetch_failed`) or a server error frees the key, so a retry runs again.\nWithout the header the request is not deduplicated.\n\n**Conversation.** `conversation.mode` is `reuse_open` (default: the latest open, pending or snoozed conversation,\nelse a new one), `reuse_last` (the latest in any status) or `new`. Assignee, team, status, labels and\nadditional attributes apply to a conversation this call creates.\n\n**Messages.** On WhatsApp a free-form message needs an open 24-hour window; otherwise send\n`message.template` (an APPROVED template of the inbox, by `name` and `language`). Body parameters may use Liquid\n(`{{contact.name}}`). Attachments are https URLs (at most 5, 16 MB each; private and internal addresses are refused).\n\n**Scheduling.** With `scheduled_at` (1 minute to 90 days ahead) the message becomes a scheduled message and is sent\nat that time; the response carries `scheduled_message` instead of `message`. Private notes cannot be scheduled.\n\n**Delivery.** The message is accepted with status `sent`; delivery, read and failure arrive later through\n`message_updated` webhooks.\n\n**Typebot / n8n example** (HTTP Request node, method POST, header `api_access_token` plus\n`Idempotency-Key: {{$execution.id}}-{{$node.name}}`):\n```json\n{ \"inbox_id\": 12, \"to\": { \"phone_number\": \"+97336000000\" }, \"contact\": { \"name\": \"Ahmed\" },\n  \"message\": { \"template\": { \"name\": \"order_update\", \"language\": \"ar\",\n                             \"parameters\": { \"body\": { \"1\": \"Ahmed\", \"2\": \"#1042\" } } } } }\n```\n",
+        "security": [
+          {
+            "userApiKey": []
+          },
+          {
+            "agentBotApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A client-chosen key (1–255 printable ASCII characters) that makes retries safe. Strongly recommended.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/outbound_message_create_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The message was created and queued for sending (or scheduled).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/outbound_message_result"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "A replay of an earlier request with the same Idempotency-Key (header `Idempotent-Replayed: true`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/outbound_message_result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed. Codes: `invalid_idempotency_key`, `invalid_recipient_selector` (`to` must hold\nexactly one recipient), `message_required`, `invalid_content_type`, `invalid_conversation_mode`,\n`invalid_conversation_status`, `private_schedule_not_supported`.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/outbound_message_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "402": {
+            "description": "The account's subscription has expired."
+          },
+          "403": {
+            "description": "`inbox_forbidden`: the user is not a member of the inbox (or API access is disabled for the account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/outbound_message_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`inbox_not_found` (not an inbox of this account) or `contact_not_found` (`to.contact_id` / `to.source_id`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/outbound_message_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`request_in_progress`: a request with this Idempotency-Key is still running. Retry after the `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/outbound_message_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was refused. Codes: `idempotency_key_reused`, `invalid_phone_number`, `invalid_contact`,\n`recipient_suppressed` (the contact opted out), `recipient_unreachable_on_inbox` (the contact has no address\nthis inbox can use, or the channel cannot start conversations), `invalid_assignee`, `invalid_team`,\n`template_not_supported_on_inbox`, `template_not_found`, `window_closed_template_required`,\n`too_many_attachments`, `attachment_too_large`, `attachment_url_not_allowed`, `attachment_fetch_failed`,\n`invalid_schedule`, `scheduled_content_required`.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/outbound_message_error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests for this account (rate limit). Retry later."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/outbound_messages/{idempotency_key}": {
+      "get": {
+        "tags": [
+          "Outbound messages"
+        ],
+        "operationId": "getOutboundMessageResult",
+        "summary": "Get the stored result of an idempotent request",
+        "description": "Returns what a `POST /outbound_messages` request with this `Idempotency-Key` produced, for clients that lost the\nresponse. `status` is `processing`, `succeeded` or `failed`; `response_status` is the HTTP status the request\nanswered with. Results are kept for 7 days.\n",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "idempotency_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/outbound_message_result"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "processing",
+                            "succeeded",
+                            "failed"
+                          ]
+                        },
+                        "response_status": {
+                          "type": "integer",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "description": "`request_not_found`: no request with this key in the account (or it expired).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/outbound_message_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/proactive_messages": {
+      "get": {
+        "tags": [
+          "Proactive Messaging"
+        ],
+        "operationId": "listProactiveMessages",
+        "summary": "List / log proactive messages",
+        "description": "Account-wide proactive log + summary (admin). Pass conversation_id for the conversation sidebar log, or export=csv to download.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/proactive_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter: commerce|healthcare|appointments|manual"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by event type"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by status"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ISO date from"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ISO date to"
+          },
+          {
+            "name": "conversation_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Scope to one conversation"
+          },
+          {
+            "name": "export",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Set to 'csv' to download"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page number"
+          }
+        ],
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Proactive Messaging"
+        ],
+        "operationId": "fireProactiveMessage",
+        "summary": "Fire a proactive message on demand",
+        "description": "Send a proactive message into an existing conversation without waiting for a store/EMR event (e.g. a tracking update or a template from your own backend). Reuses the proactive pipeline, so the account's quiet hours and the proactive log apply. The event is recorded with source 'manual'. To message a contact with no conversation yet, create the conversation first.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "conversation_id",
+                  "content"
+                ],
+                "properties": {
+                  "conversation_id": {
+                    "type": "integer",
+                    "description": "Target conversation id (caller must have access)"
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "Message body (or template body)"
+                  },
+                  "content_type": {
+                    "type": "string",
+                    "description": "text (default), input_select, template, etc.",
+                    "default": "text"
+                  },
+                  "content_attributes": {
+                    "type": "object",
+                    "description": "Template/interactive payload (template name, params, buttons)"
+                  },
+                  "event_type": {
+                    "type": "string",
+                    "description": "Log label (default 'manual', e.g. tracking, promo)",
+                    "default": "manual"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message queued or sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "description": "Proactive event id"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "sent or deferred (deferred = queued past quiet hours)"
+                    },
+                    "conversation_id": {
+                      "type": "integer",
+                      "description": "Target conversation id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/proactive_unprocessable"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/proactive_messages/alert_settings": {
+      "get": {
+        "tags": [
+          "Proactive Messaging"
+        ],
+        "operationId": "getProactiveAlertSettings",
+        "summary": "Get failure-alert settings",
+        "description": "Fetch the account's proactive failure-alert configuration.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/proactive_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Proactive Messaging"
+        ],
+        "operationId": "updateProactiveAlertSettings",
+        "summary": "Update failure-alert settings",
+        "description": "Update alert thresholds and the optional alert webhook.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/proactive_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "Enable failure alerts"
+                  },
+                  "threshold": {
+                    "type": "integer",
+                    "description": "Failures before alerting"
+                  },
+                  "window_minutes": {
+                    "type": "integer",
+                    "description": "Evaluation window"
+                  },
+                  "cooldown_minutes": {
+                    "type": "integer",
+                    "description": "Min minutes between alerts"
+                  },
+                  "webhook_url": {
+                    "type": "string",
+                    "description": "Optional alert webhook URL"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/proactive_messages/{id}/resend": {
+      "post": {
+        "tags": [
+          "Proactive Messaging"
+        ],
+        "operationId": "resendProactiveMessage",
+        "summary": "Retry a failed proactive message",
+        "description": "Retry a failed commerce proactive message by cloning it.",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/proactive_unprocessable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/scheduled_messages": {
+      "get": {
+        "tags": [
+          "Scheduled Messages"
+        ],
+        "operationId": "listScheduledMessages",
+        "summary": "List scheduled messages",
+        "description": "Returns scheduled messages with optional filters.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "sent",
+                "cancelled",
+                "failed"
+              ]
+            }
+          },
+          {
+            "name": "conversation_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "contact_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scheduled messages list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/scheduled_message"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Scheduled Messages"
+        ],
+        "operationId": "createScheduledMessage",
+        "summary": "Create scheduled message",
+        "description": "Schedules a message for future delivery. `inbox_id`, `contact_id` and `conversation_id` (the conversation number or its internal ID) must belong to the account; an ID from another account returns 404.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/scheduled_message_create"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Scheduled message created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/scheduled_message"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          },
+          "422": {
+            "$ref": "#/components/responses/unprocessable"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/scheduled_messages/{id}": {
+      "get": {
+        "tags": [
+          "Scheduled Messages"
+        ],
+        "operationId": "api-v1-accounts-scheduled_messages-show",
+        "summary": "Get a scheduled message",
+        "description": "Returns a scheduled message. Administrators can act on any scheduled message; agents only on the ones they created.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Scheduled message ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "content": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "scheduled_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "sent_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "sent",
+                            "failed",
+                            "cancelled"
+                          ]
+                        },
+                        "error_message": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Why delivery failed."
+                        },
+                        "inbox_id": {
+                          "type": "integer"
+                        },
+                        "conversation_id": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Internal conversation ID."
+                        },
+                        "conversation_display_id": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Conversation number shown in the dashboard."
+                        },
+                        "contact_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "user_id": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Agent who scheduled the message."
+                        },
+                        "captain_assistant": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Set when a Captain assistant scheduled the message.",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "message_id": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "The message created when it was sent."
+                        },
+                        "template_params": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "WhatsApp template parameters, used when the 24-hour window is closed.",
+                          "properties": {}
+                        },
+                        "recurrence_type": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "daily",
+                            "weekly",
+                            "monthly",
+                            "yearly"
+                          ]
+                        },
+                        "recurrence_interval": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "recurrence_days": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          },
+                          "description": "Weekdays (0 = Sunday ... 6 = Saturday) for weekly recurrence.",
+                          "nullable": true
+                        },
+                        "recurrence_end_type": {
+                          "type": "string",
+                          "enum": [
+                            "never",
+                            "on_date",
+                            "after_occurrences"
+                          ]
+                        },
+                        "recurrence_end_date": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "recurrence_max_occurrences": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "recurrence_count": {
+                          "type": "integer",
+                          "description": "Occurrences sent so far in the series."
+                        },
+                        "parent_id": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "First message of a recurring series."
+                        },
+                        "inbox": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "contact": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "phone_number": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "user": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "attachments": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "file_type": {
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials, or the user is not allowed to perform this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Scheduled Messages"
+        ],
+        "operationId": "api-v1-accounts-scheduled_messages-update",
+        "summary": "Update a scheduled message",
+        "description": "Changes a scheduled message's content, time, target or recurrence. A new `scheduled_at` reschedules delivery. Administrators can act on any scheduled message; agents only on the ones they created.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Scheduled message ID."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "scheduled_message"
+                ],
+                "properties": {
+                  "scheduled_message": {
+                    "type": "object",
+                    "properties": {
+                      "content": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "scheduled_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "inbox_id": {
+                        "type": "integer"
+                      },
+                      "conversation_id": {
+                        "type": "integer",
+                        "description": "Conversation number (`display_id`) or internal conversation ID, resolved as on create."
+                      },
+                      "contact_id": {
+                        "type": "integer"
+                      },
+                      "recurrence_type": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "daily",
+                          "weekly",
+                          "monthly",
+                          "yearly"
+                        ]
+                      },
+                      "recurrence_interval": {
+                        "type": "integer",
+                        "description": "Repeat every N days/months/years."
+                      },
+                      "recurrence_days": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        },
+                        "description": "Weekdays 0-6 (0 = Sunday). Required for weekly recurrence."
+                      },
+                      "recurrence_end_type": {
+                        "type": "string",
+                        "enum": [
+                          "never",
+                          "on_date",
+                          "after_occurrences"
+                        ]
+                      },
+                      "recurrence_end_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Required when `recurrence_end_type` is `on_date`."
+                      },
+                      "recurrence_max_occurrences": {
+                        "type": "integer",
+                        "description": "Used when `recurrence_end_type` is `after_occurrences`."
+                      },
+                      "template_params": {
+                        "type": "object",
+                        "description": "WhatsApp template parameters.",
+                        "properties": {}
+                      },
+                      "email_subject": {
+                        "type": "string",
+                        "description": "Email inboxes only. Subject of the scheduled email."
+                      },
+                      "to_emails": {
+                        "type": "string",
+                        "description": "Email inboxes only. Comma-separated; blank sends to the contact."
+                      },
+                      "cc_emails": {
+                        "type": "string",
+                        "description": "Email inboxes only. Comma-separated."
+                      },
+                      "bcc_emails": {
+                        "type": "string",
+                        "description": "Email inboxes only. Comma-separated."
+                      },
+                      "hide_agent_name": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Send without the agent's name."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "content": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "scheduled_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "sent_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "sent",
+                            "failed",
+                            "cancelled"
+                          ]
+                        },
+                        "error_message": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Why delivery failed."
+                        },
+                        "inbox_id": {
+                          "type": "integer"
+                        },
+                        "conversation_id": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Internal conversation ID."
+                        },
+                        "conversation_display_id": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Conversation number shown in the dashboard."
+                        },
+                        "contact_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "user_id": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Agent who scheduled the message."
+                        },
+                        "captain_assistant": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Set when a Captain assistant scheduled the message.",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "message_id": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "The message created when it was sent."
+                        },
+                        "template_params": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "WhatsApp template parameters, used when the 24-hour window is closed.",
+                          "properties": {}
+                        },
+                        "recurrence_type": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "daily",
+                            "weekly",
+                            "monthly",
+                            "yearly"
+                          ]
+                        },
+                        "recurrence_interval": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "recurrence_days": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          },
+                          "description": "Weekdays (0 = Sunday ... 6 = Saturday) for weekly recurrence.",
+                          "nullable": true
+                        },
+                        "recurrence_end_type": {
+                          "type": "string",
+                          "enum": [
+                            "never",
+                            "on_date",
+                            "after_occurrences"
+                          ]
+                        },
+                        "recurrence_end_date": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "recurrence_max_occurrences": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "recurrence_count": {
+                          "type": "integer",
+                          "description": "Occurrences sent so far in the series."
+                        },
+                        "parent_id": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "First message of a recurring series."
+                        },
+                        "inbox": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "contact": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "phone_number": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "user": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "attachments": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "file_type": {
+                                "type": "string"
+                              },
+                              "file_url": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials, or the user is not allowed to perform this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The scheduled message, or the given inbox, contact or conversation, does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (e.g. missing content, invalid recurrence settings) or `scheduled_message` is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Validation errors, joined."
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Attributes that failed validation."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Scheduled Messages"
+        ],
+        "operationId": "api-v1-accounts-scheduled_messages-destroy",
+        "summary": "Delete a scheduled message",
+        "description": "Deletes a scheduled message. Deleting the first message of a recurring series also deletes its later occurrences. Administrators can act on any scheduled message; agents only on the ones they created.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Scheduled message ID."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "description": "Missing or invalid credentials, or the user is not allowed to perform this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/scheduled_messages/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Scheduled Messages"
+        ],
+        "operationId": "cancelScheduledMessage",
+        "summary": "Cancel scheduled message",
+        "description": "Cancels a pending scheduled message.",
+        "responses": {
+          "200": {
+            "description": "Scheduled message cancelled"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "userBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using a user API token from **Profile Settings**."
+      },
+      "agentBotBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using an agent bot token from **Settings → Agent Bots**."
+      },
+      "platformAppBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using the platform token you get from us."
+      },
+      "userApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your API token in **Profile Settings**. The `api_access_token` header remains supported, but will be deprecated in a future release. For new integrations, use Bearer authentication."
+      },
+      "agentBotApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your agent bot token in **Settings → Agent Bots**. Agent bot tokens can access only bot-permitted APIs."
+      },
+      "platformAppApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "The platform token you get from us. Platform app tokens can provision agent bots, accounts, users, and roles."
+      }
+    },
+    "parameters": {
+      "account_id": {
+        "in": "path",
+        "name": "account_id",
+        "schema": {
+          "type": "integer"
+        },
+        "required": true,
+        "description": "The numeric ID of the account"
+      },
+      "id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        },
+        "description": "Numeric ID of the resource"
+      }
+    },
+    "responses": {
+      "not_found": {
+        "description": "Resource not found"
+      },
+      "proactive_unprocessable": {
+        "description": "Unprocessable entity – validation errors",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "unauthorized": {
+        "description": "Authentication failed – invalid or missing api_access_token"
+      },
+      "unprocessable": {
+        "description": "Unprocessable entity – validation errors",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "outbound_message_create_payload": {
+        "type": "object",
+        "required": [
+          "inbox_id",
+          "to",
+          "message"
+        ],
+        "properties": {
+          "inbox_id": {
+            "type": "integer",
+            "description": "An inbox of the account. A non-admin user must be a member of it.",
+            "example": 12
+          },
+          "to": {
+            "type": "object",
+            "description": "The recipient — exactly one of these keys.",
+            "properties": {
+              "phone_number": {
+                "type": "string",
+                "description": "E.164 (spaces, dashes and a 00 prefix are accepted). Found by number, else a contact is created.",
+                "example": "+97336000000"
+              },
+              "email": {
+                "type": "string",
+                "description": "Found case-insensitively, else a contact is created."
+              },
+              "identifier": {
+                "type": "string",
+                "description": "Your system's contact identifier. Found, else a contact is created."
+              },
+              "contact_id": {
+                "type": "integer",
+                "description": "An existing contact of the account."
+              },
+              "source_id": {
+                "type": "string",
+                "description": "An existing contact inbox of this inbox (for example a WhatsApp wa_id)."
+              }
+            }
+          },
+          "contact": {
+            "type": "object",
+            "description": "Used only when this call creates the contact.",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "custom_attributes": {
+                "type": "object"
+              }
+            }
+          },
+          "message": {
+            "type": "object",
+            "description": "`content`, `attachments` or `template` is required.",
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string",
+                "description": "Defaults to `text` (for example `input_select` with `content_attributes.items`)."
+              },
+              "content_attributes": {
+                "type": "object"
+              },
+              "private": {
+                "type": "boolean",
+                "description": "A private note (never sent to the contact; cannot be scheduled)."
+              },
+              "attachments": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "An https URL on the public internet, at most 16 MB."
+                    },
+                    "file_type": {
+                      "type": "string",
+                      "enum": [
+                        "image",
+                        "audio",
+                        "video",
+                        "file"
+                      ]
+                    },
+                    "filename": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "template": {
+                "type": "object",
+                "description": "WhatsApp inboxes only. An APPROVED template of the inbox.",
+                "required": [
+                  "name",
+                  "language"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "order_update"
+                  },
+                  "language": {
+                    "type": "string",
+                    "example": "ar"
+                  },
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "object",
+                        "description": "`media_url` (and optional `media_name`) for an IMAGE, VIDEO or DOCUMENT header, or the text header variables.",
+                        "properties": {
+                          "media_type": {
+                            "type": "string"
+                          },
+                          "media_url": {
+                            "type": "string"
+                          },
+                          "media_name": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "body": {
+                        "type": "object",
+                        "description": "Body variables by position (\"1\", \"2\") or by name. Values may use Liquid.",
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "example": {
+                          "1": "Ahmed"
+                        }
+                      },
+                      "buttons": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "conversation": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "reuse_open",
+                  "reuse_last",
+                  "new"
+                ],
+                "default": "reuse_open"
+              },
+              "assignee_id": {
+                "type": "integer"
+              },
+              "team_id": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "pending",
+                  "resolved",
+                  "snoozed"
+                ]
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "additional_attributes": {
+                "type": "object"
+              }
+            }
+          },
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Schedule the message instead of sending now (1 minute to 90 days ahead).",
+            "example": "2026-10-20T09:00:00+03:00"
+          }
+        }
+      },
+      "outbound_message_error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Stable machine code (see each operation's error list).",
+                "example": "template_not_found"
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable explanation in the account's language."
+              }
+            }
+          }
+        }
+      },
+      "outbound_message_result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The idempotency record (null without an Idempotency-Key)."
+          },
+          "replayed": {
+            "type": "boolean",
+            "description": "True when this is the stored result of an earlier request with the same Idempotency-Key."
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "created": {
+                "type": "boolean"
+              }
+            }
+          },
+          "contact_inbox": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "source_id": {
+                "type": "string"
+              }
+            }
+          },
+          "conversation": {
+            "type": "object",
+            "nullable": true,
+            "description": "Null for a scheduled message that has no conversation yet.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "The conversation's display id (as used in conversation URLs)."
+              },
+              "created": {
+                "type": "boolean"
+              }
+            }
+          },
+          "message": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "description": "`sent` when accepted; delivery updates arrive via `message_updated` webhooks."
+              }
+            }
+          },
+          "scheduled_message": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "scheduled_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "example": {
+          "request_id": 991,
+          "replayed": false,
+          "contact": {
+            "id": 5,
+            "created": true
+          },
+          "contact_inbox": {
+            "id": 77,
+            "source_id": "97336000000"
+          },
+          "conversation": {
+            "id": 812,
+            "created": false
+          },
+          "message": {
+            "id": 9001,
+            "status": "sent"
+          },
+          "scheduled_message": null
+        }
+      },
+      "scheduled_message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "content": {
+            "type": "string"
+          },
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sent",
+              "cancelled",
+              "failed"
+            ]
+          },
+          "inbox_id": {
+            "type": "integer"
+          },
+          "conversation_id": {
+            "type": "integer"
+          },
+          "contact_id": {
+            "type": "integer"
+          },
+          "template_params": {
+            "type": "object"
+          },
+          "email_subject": {
+            "type": "string",
+            "description": "Email inboxes only. Subject of the scheduled email."
+          },
+          "to_emails": {
+            "type": "string",
+            "description": "Email inboxes only. Comma-separated; blank sends to the contact."
+          },
+          "cc_emails": {
+            "type": "string",
+            "description": "Email inboxes only. Comma-separated."
+          },
+          "bcc_emails": {
+            "type": "string",
+            "description": "Email inboxes only. Comma-separated."
+          },
+          "hide_agent_name": {
+            "type": "boolean",
+            "default": false,
+            "description": "Send without the agent's name."
+          },
+          "next_send_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Repeating messages only. When the series sends again after this message."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "scheduled_message_create": {
+        "type": "object",
+        "required": [
+          "scheduled_at",
+          "inbox_id"
+        ],
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Plain text message content"
+          },
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "inbox_id": {
+            "type": "integer"
+          },
+          "conversation_id": {
+            "type": "integer"
+          },
+          "contact_id": {
+            "type": "integer"
+          },
+          "template_params": {
+            "type": "object",
+            "description": "WhatsApp template parameters if sending a template message"
+          },
+          "email_subject": {
+            "type": "string",
+            "description": "Email inboxes only. Subject of the scheduled email."
+          },
+          "to_emails": {
+            "type": "string",
+            "description": "Email inboxes only. Comma-separated; blank sends to the contact."
+          },
+          "cc_emails": {
+            "type": "string",
+            "description": "Email inboxes only. Comma-separated."
+          },
+          "bcc_emails": {
+            "type": "string",
+            "description": "Email inboxes only. Comma-separated."
+          },
+          "hide_agent_name": {
+            "type": "boolean",
+            "default": false,
+            "description": "Send without the agent's name."
+          }
+        }
+      }
+    }
+  }
+}

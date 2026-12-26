@@ -1,0 +1,27 @@
+# Voxys Connect
+
+> Voxys Connect is an omnichannel messaging platform and API for MENA businesses: WhatsApp Cloud API, Instagram, Messenger, Telegram, email, SMS and web chat in one inbox, with an MCP server for AI agents and cost-based WhatsApp pricing (Meta's cost + 5%).
+
+The REST API lives at `https://connect.voxys.ai/api/v1/accounts/{account_id}/...` and takes an account API key (`vxk_...`) as `Authorization: Bearer`. One endpoint, `POST /outbound_messages` with an `Idempotency-Key`, sends on every channel. The MCP server is at `https://connect.voxys.ai/mcp` (OAuth 2.1 or a personal token).
+
+## Developers
+
+- [Quickstart](https://developers.voxys.ai/developers/quickstart): sign up on Developer Free, connect a WhatsApp number, send a template with curl, receive the reply by webhook, send a Flow, reply on Instagram
+- [Authentication](https://developers.voxys.ai/developers/authentication): account API keys vs user tokens, headers, scope, revocation, 120 requests/minute per key, usage counter
+- [Outbound messages](https://developers.voxys.ai/developers/outbound-messages): request and response of POST /outbound_messages on every channel, reply windows, scheduling, idempotent replay, error codes
+- [Webhooks](https://developers.voxys.ai/developers/webhooks): events (incl. wallet.low_balance and wallet.empty), payloads, HMAC signature, test events
+- [MCP](https://developers.voxys.ai/developers/mcp): connect Claude, Cursor, ChatGPT or n8n; scopes; personal tokens; tools
+- [Agent Skill](https://developers.voxys.ai/developers/agent-skill): install the Voxys Agent Skill (SKILL.md) and the MCP snippet
+- [Pricing](https://developers.voxys.ai/developers/pricing): Developer Free / Pro plans, price formula, per-market WhatsApp price table
+- [Wallet](https://developers.voxys.ai/developers/wallet): prepaid wallet, holds at send, auto top-up, alerts, who pays Meta
+- [Client connect links](https://developers.voxys.ai/developers/client-connect-links): Developer Pro links that let a client connect their own number
+
+## API reference
+
+- [API introduction](https://developers.voxys.ai/api-reference/introduction): API families, base URL and authentication
+- [Apps API guide](https://developers.voxys.ai/api-reference/apps-guide): apps platform records, templates and automations
+
+
+## Optional
+
+- [Introduction](https://developers.voxys.ai/introduction): what Voxys Connect is
