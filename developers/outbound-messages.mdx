@@ -1,0 +1,308 @@
+---
+title: Outbound messages
+description: One idempotent call that sends, or schedules, a text, media or template message to anyone on any of your inboxes.
+sidebarTitle: Outbound messages
+---
+
+```text
+POST /api/v1/accounts/{account_id}/outbound_messages
+GET  /api/v1/accounts/{account_id}/outbound_messages/{idempotency_key}
+```
+
+One call finds or creates the recipient, their contact on the inbox and the conversation, then sends the message (or schedules it). Send an `Idempotency-Key` header and you can retry safely: the same key never sends twice.
+
+Authenticate with an [account API key](/developers/authentication) or a user access token. Agent bot tokens can call `POST` but not `GET`.
+
+## Channels
+
+| Channel | What you can send | Starts a conversation? | Reply window |
+|---|---|---|---|
+| WhatsApp (Cloud API) | Templates, text, media, interactive messages (for example WhatsApp Flows) | Yes, with a template | 24 hours since the customer's last message. Outside it, send a template. |
+| Instagram, Messenger | Text, media | No: the person must have messaged the inbox first | 24 hours. A **person's** reply gets 7 days when we enable Meta's `HUMAN_AGENT` tag (see below). |
+| Telegram | Text, media | No: the person must have messaged the inbox first | None |
+| Email | Text, attachments | Yes | None |
+| SMS (Twilio, Bandwidth) | Text, media where the provider supports it | Yes | None for SMS. Twilio's WhatsApp medium has the 24-hour window. |
+
+Templates (`message.template`) work only on WhatsApp Cloud API inboxes.
+
+<Note>
+**HUMAN_AGENT on Instagram and Messenger.** When Meta's human-agent tag is active for your account, a reply sent as a **person** (a user access token, or an account API key, which acts as the administrator who created it) can go out up to 7 days after the customer's last message, tagged `HUMAN_AGENT`. An agent bot token always gets the standard 24 hours. Outside the window the request fails with `window_closed`.
+</Note>
+
+## Request
+
+<ParamField header="Idempotency-Key" type="string">
+  1 to 255 printable ASCII characters, for example a UUID. Optional but strongly recommended. Keys are kept for 7 days by default.
+</ParamField>
+
+<ParamField body="inbox_id" type="integer" required>
+  The inbox to send from. It must be in the account, and a non-administrator must be a member of it.
+</ParamField>
+
+<ParamField body="to" type="object" required>
+  Exactly **one** of:
+
+  | Field | Use |
+  |---|---|
+  | `phone_number` | International format, for example `+97336000000` (`00` and spaces are accepted). WhatsApp and SMS. |
+  | `email` | Email inboxes. |
+  | `identifier` | Your own contact identifier. |
+  | `contact_id` | An existing contact of the account. |
+  | `source_id` | The contact's ID on this inbox: the Instagram or Messenger user ID, Telegram chat, WhatsApp ID. Must already exist on the inbox. |
+
+  A contact is found or created in the account by the given value. Instagram, Messenger and Telegram cannot start a conversation, so use `source_id` or `contact_id` of someone who has messaged the inbox.
+</ParamField>
+
+<ParamField body="contact" type="object">
+  Used only when a new contact is created: `name`, `email`, `custom_attributes` (object).
+</ParamField>
+
+<ParamField body="message" type="object" required>
+  At least one of `content`, `attachments` or `template`.
+
+  | Field | Type | Notes |
+  |---|---|---|
+  | `content` | string | Message text. |
+  | `content_type` | string | A message content type, for example `text` (default), `input_select`, `cards`. |
+  | `content_attributes` | object | Extra attributes for the content type. A WhatsApp Flow uses `flow_id` and `flow_cta` (see below). An email subject goes in `email.subject`. |
+  | `attachments` | array | Up to 5 items `{ "url", "file_type", "filename" }`. Public `https` URLs only, at most 16 MB each. |
+  | `template` | object | WhatsApp only: `{ "name", "language", "parameters" }`. See [Templates](#templates). |
+  | `private` | boolean | `true` adds an internal note instead of sending. Notes cannot be scheduled. |
+</ParamField>
+
+<ParamField body="conversation" type="object">
+  | Field | Notes |
+  |---|---|
+  | `mode` | `reuse_open` (default): the latest open, pending or snoozed conversation, else a new one. `reuse_last`: the latest conversation in any status. `new`: always a new one. |
+  | `assignee_id`, `team_id` | Must belong to the account. Applied to new conversations. |
+  | `status` | `open`, `pending`, `resolved` or `snoozed`, for a new conversation. |
+  | `labels` | Array of label names, applied to new conversations only. |
+  | `additional_attributes` | Object stored on a new conversation, for example `mail_subject` for email. |
+</ParamField>
+
+<ParamField body="scheduled_at" type="string">
+  ISO 8601 time between 1 minute and 90 days from now. The message is stored as a scheduled message and sent at that time.
+</ParamField>
+
+### Templates
+
+`message.template` picks an **approved** template of the WhatsApp inbox by name and language:
+
+```json
+{
+  "template": {
+    "name": "order_ready",
+    "language": "en",
+    "parameters": {
+      "header": { "media_type": "image", "media_url": "https://example.com/receipt.png", "media_name": "receipt.png" },
+      "body": { "1": "Sara", "2": "A-1042" },
+      "buttons": []
+    }
+  }
+}
+```
+
+- `body`: the body variables, keyed by position (`"1"`, `"2"`) or by name for named-variable templates.
+- `header`: for image, video or document headers. Without `media_url` the template's own sample media is used.
+- `buttons`: button parameters, for example a dynamic URL suffix.
+
+The template's real Meta category (marketing, utility, authentication) decides the [price](/developers/pricing).
+
+## Examples
+
+<CodeGroup>
+```bash WhatsApp template
+curl -X POST https://connect.voxys.ai/api/v1/accounts/{account_id}/outbound_messages \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: order-A-1042-ready" \
+  -d '{
+    "inbox_id": 12,
+    "to": { "phone_number": "+97336000000" },
+    "contact": { "name": "Sara" },
+    "message": { "template": { "name": "hello_world", "language": "en_US" } }
+  }'
+```
+
+```bash WhatsApp text (inside 24 h)
+curl -X POST https://connect.voxys.ai/api/v1/accounts/{account_id}/outbound_messages \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{
+    "inbox_id": 12,
+    "to": { "phone_number": "+97336000000" },
+    "message": {
+      "content": "Your receipt is attached.",
+      "attachments": [{ "url": "https://example.com/receipt.pdf", "file_type": "file", "filename": "receipt.pdf" }]
+    }
+  }'
+```
+
+```bash WhatsApp Flow
+curl -X POST https://connect.voxys.ai/api/v1/accounts/{account_id}/outbound_messages \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{
+    "inbox_id": 12,
+    "to": { "phone_number": "+97336000000" },
+    "message": {
+      "content": "Book your table",
+      "content_attributes": { "flow_id": "1234567890", "flow_cta": "Book" }
+    }
+  }'
+```
+
+```bash Instagram reply
+curl -X POST https://connect.voxys.ai/api/v1/accounts/{account_id}/outbound_messages \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{
+    "inbox_id": 15,
+    "to": { "source_id": "17841400000000000" },
+    "message": { "content": "Thanks for your message! Your order ships today." }
+  }'
+```
+
+```bash Email
+curl -X POST https://connect.voxys.ai/api/v1/accounts/{account_id}/outbound_messages \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{
+    "inbox_id": 20,
+    "to": { "email": "sara@example.com" },
+    "conversation": { "mode": "new", "additional_attributes": { "mail_subject": "Your booking" } },
+    "message": { "content": "Your booking for Friday is confirmed." }
+  }'
+```
+
+```bash SMS
+curl -X POST https://connect.voxys.ai/api/v1/accounts/{account_id}/outbound_messages \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{
+    "inbox_id": 22,
+    "to": { "phone_number": "+97336000000" },
+    "message": { "content": "Your code is 482913" }
+  }'
+```
+
+```bash Scheduled
+curl -X POST https://connect.voxys.ai/api/v1/accounts/{account_id}/outbound_messages \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: reminder-A-1042" \
+  -d '{
+    "inbox_id": 12,
+    "to": { "phone_number": "+97336000000" },
+    "scheduled_at": "2026-12-05T09:00:00+03:00",
+    "message": { "template": { "name": "appointment_reminder", "language": "en", "parameters": { "body": { "1": "Friday 10:00" } } } }
+  }'
+```
+</CodeGroup>
+
+The Telegram request is the same as Instagram: `to.source_id` (or `to.contact_id`) of someone who has written to the Telegram inbox.
+
+## Response
+
+`201 Created`:
+
+```json
+{
+  "contact": { "id": 501, "created": true },
+  "contact_inbox": { "id": 733, "source_id": "97336000000" },
+  "conversation": { "id": 42, "created": true },
+  "message": { "id": 98123, "status": "sent" },
+  "scheduled_message": null,
+  "request_id": 77,
+  "replayed": false
+}
+```
+
+| Field | Notes |
+|---|---|
+| `contact.created` | `true` when this request created the contact. |
+| `conversation.id` | The conversation's display ID (the `#` number in the dashboard and the conversations API). `null` for a schedule with no existing conversation. |
+| `message.status` | The status when accepted. Later changes (delivered, read, failed) trigger the `message_updated` [webhook](/developers/webhooks); read the current status from the conversation's messages in the API. |
+| `scheduled_message` | `{ "id", "scheduled_at" }` for a scheduled send; `message` is then `null`. |
+| `request_id` | The stored idempotency record, when you sent a key. |
+| `replayed` | `true` when this body is a stored result (see below). |
+
+<Note>
+A `201` means the message was accepted, not delivered. A WhatsApp template that your wallet cannot cover, or that Meta refuses, ends up with status `failed`, with the reason in `content_attributes.external_error` (sent in the `message_updated` webhook).
+</Note>
+
+## Idempotency and safe retries
+
+Send an `Idempotency-Key` on every `POST`. With a key:
+
+| Situation | Result |
+|---|---|
+| New key | The request runs. |
+| Same key and same body, finished | The stored result is returned with header `Idempotent-Replayed: true` and `"replayed": true`. A finished success replays as `200`; a refusal replays with its original status and error. Nothing is sent again. |
+| Same key, still running | `409` `request_in_progress` with `Retry-After: 2`. Wait and retry with the same key. |
+| Same key, different body | `422` `idempotency_key_reused`. |
+| Transient failure (`attachment_fetch_failed`) or a server error | The key is freed, so retrying with the same key runs the request again. |
+
+Everything (contact, conversation, message or schedule, and the stored result) is committed together, so a crash leaves nothing behind and a retry cannot double-send.
+
+### Look up a request by its key
+
+```bash
+curl https://connect.voxys.ai/api/v1/accounts/{account_id}/outbound_messages/order-A-1042-ready \
+  -H "Authorization: Bearer $VOXYS_API_KEY"
+```
+
+Returns the stored response body plus `status` (`processing`, `succeeded` or `failed`) and `response_status` (the HTTP status of the original request). `404` `request_not_found` when the key is unknown or expired.
+
+## Errors
+
+Every error has the same shape:
+
+```json
+{ "error": { "code": "window_closed_template_required", "message": "The customer's 24-hour window is closed. Send an approved template." } }
+```
+
+| HTTP | Code | Meaning |
+|---|---|---|
+| 400 | `invalid_idempotency_key` | The key must be 1 to 255 printable ASCII characters. |
+| 400 | `invalid_recipient_selector` | Give exactly one of `to.phone_number`, `to.email`, `to.identifier`, `to.contact_id`, `to.source_id`. |
+| 400 | `message_required` | Add message content, attachments or a template. |
+| 400 | `invalid_content_type` | Unsupported `message.content_type`. |
+| 400 | `invalid_conversation_mode` | `conversation.mode` must be `reuse_open`, `reuse_last` or `new`. |
+| 400 | `invalid_conversation_status` | `conversation.status` must be `open`, `pending`, `resolved` or `snoozed`. |
+| 400 | `private_schedule_not_supported` | Private notes cannot be scheduled. |
+| 401 | (`{"error": "..."}`) | Missing, invalid or revoked token. |
+| 402 | (`{"error": "...", "subscription_status": "..."}`) | The account's subscription has expired or is suspended. |
+| 403 | `inbox_forbidden` | You are not a member of this inbox. |
+| 404 | `inbox_not_found` | The inbox does not exist in this account. |
+| 404 | `contact_not_found` | The `contact_id` or `source_id` does not exist in this account or inbox. |
+| 404 | `request_not_found` | `GET`: no request with this key, or it expired. |
+| 409 | `request_in_progress` | The same key is still being processed. Retry after `Retry-After` seconds. |
+| 422 | `idempotency_key_reused` | The key was already used with a different request. |
+| 422 | `invalid_phone_number` | Use the international format, for example `+97336000000`. |
+| 422 | `invalid_contact` | The contact could not be created (the message lists why). |
+| 422 | `recipient_suppressed` | The contact opted out of messages on this channel. |
+| 422 | `recipient_unreachable_on_inbox` | The contact lacks the phone number or email this inbox needs. |
+| 422 | `recipient_not_on_inbox` | Instagram, Messenger or Telegram cannot start a conversation. Send to the `source_id` or `contact_id` of someone who has messaged this inbox. |
+| 422 | `invalid_assignee` | The assignee is not an agent of this account. |
+| 422 | `invalid_team` | The team does not exist in this account. |
+| 422 | `template_not_supported_on_inbox` | Templates work only on WhatsApp inboxes. |
+| 422 | `template_not_found` | No approved template with this name and language on this inbox. |
+| 422 | `window_closed_template_required` | WhatsApp: the 24-hour window is closed. Send an approved template. |
+| 422 | `window_closed` | Instagram, Messenger (or Twilio WhatsApp): the reply window is closed. Wait until the customer writes again. |
+| 422 | `too_many_attachments` | At most 5 attachments. |
+| 422 | `attachment_too_large` | Each attachment must be at most 16 MB. |
+| 422 | `attachment_url_not_allowed` | Attachment URLs must be public `https` addresses. |
+| 422 | `attachment_fetch_failed` | An attachment could not be downloaded. Retry: the key is released. |
+| 422 | `invalid_schedule` | `scheduled_at` must be between 1 minute and 90 days from now. |
+| 422 | `scheduled_content_required` | A scheduled message needs content or a template. |
+| 429 | (plain text) | Rate limit reached. See [Authentication](/developers/authentication#rate-limits). |
+
+## API reference
+
+The OpenAPI description of this endpoint (operations `createOutboundMessage` and `getOutboundMessageResult`, tag **Outbound Messages**) ships with the Voxys Connect swagger. For replies inside an existing conversation you can also use the standard conversations and messages endpoints in the [API Reference](/api-reference/introduction).

@@ -1,0 +1,104 @@
+---
+title: Authentication
+description: Account API keys for your servers, personal user tokens, headers, scoping, revocation and rate limits.
+sidebarTitle: Authentication
+---
+
+Voxys Connect accepts two kinds of token on the REST API (`/api/v1/accounts/{account_id}/...`).
+
+| | Account API key | User access token |
+|---|---|---|
+| Looks like | `vxk_` followed by 43 characters | A random string without the `vxk_` prefix |
+| Belongs to | One account | One user, in every account they belong to |
+| Acts as | The administrator who created it | That user, with their role |
+| Created in | **Developer home › API key** (administrators only) | **Profile settings › Access token** |
+| Shown | Once, at creation | Any time in the profile |
+| Revocation | Revoke on Developer home, takes effect at once | Reset the token in the profile |
+| Rate limit | 120 requests per minute per key | Shared per-IP limits |
+| Best for | Your servers and integrations | Personal scripts and the existing API reference examples |
+
+Use an **account API key** for anything that runs on a server: it is tied to the account rather than to a person's login, it is listed with its usage, and you can revoke it without touching anyone's profile.
+
+## Sending the token
+
+Either header works for both kinds of token:
+
+<CodeGroup>
+```bash Authorization: Bearer
+curl https://connect.voxys.ai/api/v1/accounts/{account_id}/inboxes \
+  -H "Authorization: Bearer vxk_your_key"
+```
+
+```bash api_access_token
+curl https://connect.voxys.ai/api/v1/accounts/{account_id}/inboxes \
+  -H "api_access_token: vxk_your_key"
+```
+</CodeGroup>
+
+## Account API keys
+
+### Create a key
+
+On **Developer home**, open the **API key** card, enter a name (for example "Production server") and choose **Create key**. Copy the key now: only its fingerprint is stored, so it is **shown only once**. The card also shows a ready-made `curl` command.
+
+Developer home is part of the developer plans. On every other plan, administrators create and manage keys through the API, with their personal access token:
+
+```bash
+curl -X POST https://connect.voxys.ai/api/v1/accounts/{account_id}/api_keys \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Production server" }'
+```
+
+```json
+{
+  "id": 3,
+  "name": "Production server",
+  "prefix": "vxk_Q2x8mT1a",
+  "created_at": "2026-12-01T09:12:44.000Z",
+  "last_used_at": null,
+  "revoked_at": null,
+  "requests_count": 0,
+  "token": "vxk_Q2x8mT1a..."
+}
+```
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/accounts/{account_id}/api_keys` | List keys (without tokens), newest first, including revoked ones. |
+| `POST /api/v1/accounts/{account_id}/api_keys` | Create a key: `{ "name" }`. The response is the only place the `token` appears. |
+| `DELETE /api/v1/accounts/{account_id}/api_keys/{id}` | Revoke a key. It stays listed with `revoked_at` set. |
+
+### Scope
+
+- A key works **only inside its own account**. Using it with another `account_id` returns `401`.
+- It acts as the administrator who created it, so it can call every endpoint of that account that an administrator can.
+- It stops working if its creator is no longer a confirmed administrator of the account. Create a new key from a current administrator if that happens.
+
+### Revocation
+
+Revoke a key on Developer home or with `DELETE .../api_keys/{id}`. The next request with it gets:
+
+```json
+{ "error": "Invalid API key" }
+```
+
+with HTTP `401`.
+
+### Usage counter
+
+Every authenticated request with a key increments its `requests_count` and updates `last_used_at`. Both are shown on Developer home and returned by `GET .../api_keys`, so you can spot keys that are unused or busier than expected.
+
+## Rate limits
+
+Each account API key may make **120 requests per minute**. Requests over the limit get HTTP `429` with the plain-text body `Retry later`. Back off and retry; for sends, retry with the **same** `Idempotency-Key` so nothing is sent twice.
+
+Other limits per IP address still apply to every request.
+
+## User access tokens
+
+Every user has a personal access token under **Profile settings**. It works on every account the user belongs to, with the user's role and inbox memberships. Users whose email address is not confirmed yet cannot use it.
+
+## MCP tokens
+
+The MCP server uses its own OAuth tokens and personal MCP tokens, not API keys. See [MCP](/developers/mcp).

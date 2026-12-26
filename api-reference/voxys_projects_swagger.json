@@ -1,47 +1,415 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Voxys Connect \u2013 Extended Features",
-    "description": "API documentation for Voxys Connect extended features: Campaigns, WhatsApp Templates & Flows, Appointments, Scheduled Messages, Projects, Internal Channels, Customer Pulse, and Reports.",
-    "version": "1.0.0",
-    "contact": {
-      "email": "support@voxys.ai"
-    },
-    "license": {
-      "name": "MIT License",
-      "url": "https://opensource.org/licenses/MIT"
-    }
+    "title": "Voxys Connect: Projects",
+    "description": "Projects, tasks, milestones and discussions",
+    "version": "4.21.0"
   },
   "servers": [
     {
       "url": "https://connect.voxys.ai"
     }
   ],
-  "x-tagGroups": [
-    {
-      "name": "Projects",
-      "tags": [
-        "Projects",
-        "Internal Channels"
-      ]
-    }
-  ],
   "tags": [
     {
-      "name": "Projects",
-      "description": "Manage CRM projects and tasks"
+      "name": "Projects"
     },
     {
-      "name": "Internal Channels",
-      "description": "Team communication channels and internal messaging"
-    }
-  ],
-  "security": [
+      "name": "Project tasks"
+    },
     {
-      "userApiKey": []
+      "name": "Project milestones"
+    },
+    {
+      "name": "Project discussions"
+    },
+    {
+      "name": "Project members"
+    },
+    {
+      "name": "Project conversations"
+    },
+    {
+      "name": "Project activity"
+    },
+    {
+      "name": "Project Templates"
     }
   ],
   "paths": {
+    "/api/v1/accounts/{account_id}/project_templates": {
+      "get": {
+        "tags": [
+          "Project Templates"
+        ],
+        "operationId": "api-v1-accounts-project_templates-index",
+        "summary": "List project templates",
+        "description": "Returns all project templates in the account. Available to administrators and agents.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "template_data": {
+                        "type": "object",
+                        "description": "Template content (for example milestones and tasks) used when a project is created from the template.",
+                        "additionalProperties": true
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user lacks the required projects permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Project Templates"
+        ],
+        "operationId": "api-v1-accounts-project_templates-create",
+        "summary": "Create a project template",
+        "description": "Saves a reusable project template. The current user is recorded as its creator. Available to administrators and agents.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project_template"
+                ],
+                "properties": {
+                  "project_template": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Template name. Required."
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "template_data": {
+                        "type": "object",
+                        "description": "Template content (for example milestones and tasks) copied into new projects.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "template_data": {
+                      "type": "object",
+                      "description": "Template content (for example milestones and tasks) used when a project is created from the template.",
+                      "additionalProperties": true
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user lacks the required projects permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (for example a blank name) or the `project_template` key is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/project_templates/{id}": {
+      "patch": {
+        "tags": [
+          "Project Templates"
+        ],
+        "operationId": "api-v1-accounts-project_templates-update",
+        "summary": "Update a project template",
+        "description": "Updates a template's name, description or content. Projects already created from it are not changed. Available to administrators and agents.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project template id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project_template"
+                ],
+                "properties": {
+                  "project_template": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Template name."
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "template_data": {
+                        "type": "object",
+                        "description": "Template content (for example milestones and tasks) copied into new projects.",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "template_data": {
+                      "type": "object",
+                      "description": "Template content (for example milestones and tasks) used when a project is created from the template.",
+                      "additionalProperties": true
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user lacks the required projects permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Template not found in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (for example a blank name) or the `project_template` key is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Project Templates"
+        ],
+        "operationId": "api-v1-accounts-project_templates-destroy",
+        "summary": "Delete a project template",
+        "description": "Deletes a project template. Projects created from it are not affected. Administrators only (or custom roles with the projects manage permission).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project template id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "description": "The user lacks the required projects permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Template not found in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/accounts/{account_id}/projects": {
       "get": {
         "tags": [
@@ -89,7 +457,12 @@
           "401": {
             "$ref": "#/components/responses/unauthorized"
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -125,45 +498,12 @@
           "422": {
             "$ref": "#/components/responses/unprocessable"
           }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/projects/{id}": {
-      "patch": {
-        "tags": [
-          "Projects"
-        ],
-        "operationId": "updateProject",
-        "summary": "Update project",
-        "description": "Updates an existing project.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/project_create"
-              }
-            }
-          }
         },
-        "responses": {
-          "200": {
-            "description": "Project updated",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/project"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/not_found"
+        "security": [
+          {
+            "userApiKey": []
           }
-        }
+        ]
       }
     },
     "/api/v1/accounts/{account_id}/projects/from_template": {
@@ -210,6 +550,538 @@
           "422": {
             "$ref": "#/components/responses/unprocessable"
           }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/reports/analytics": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "operationId": "api-v1-accounts-projects-reports_analytics",
+        "summary": "Get project report analytics",
+        "description": "Summarises projects created in the reporting window across the whole account: totals, completion rate, overdue projects, task counts and time series of projects created/completed and tasks completed. Covers every project in the account, so administrators (or custom roles with projects_manage) only; others get 401.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Start of the reporting window (any parseable date/time). Defaults to 30 days ago.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "description": "End of the reporting window. Defaults to now.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only projects with this status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "completed",
+                "on_hold",
+                "archived"
+              ]
+            }
+          },
+          {
+            "name": "contact_id",
+            "in": "query",
+            "required": false,
+            "description": "Only projects for this contact.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": false,
+            "description": "Time series bucket size.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ],
+              "default": "day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "active": {
+                          "type": "integer"
+                        },
+                        "completed": {
+                          "type": "integer"
+                        },
+                        "overdue": {
+                          "type": "integer"
+                        },
+                        "completion_rate": {
+                          "type": "number",
+                          "description": "Percentage of projects completed."
+                        }
+                      }
+                    },
+                    "timeseries": {
+                      "type": "object",
+                      "properties": {
+                        "projects_created": {
+                          "type": "object",
+                          "description": "Counts keyed by period start date.",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "projects_completed": {
+                          "type": "object",
+                          "description": "Counts keyed by period start date.",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "tasks_completed": {
+                          "type": "object",
+                          "description": "Counts keyed by period start date.",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "task_stats": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "completed": {
+                          "type": "integer"
+                        },
+                        "in_progress": {
+                          "type": "integer"
+                        },
+                        "pending": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/reports/export_csv": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "operationId": "api-v1-accounts-projects-reports_export_csv",
+        "summary": "Export the project report as CSV",
+        "description": "Downloads one CSV row per project created in the reporting window: name, contact, status, health, due date, task and milestone counts and creation time. Covers every project in the account, so administrators (or custom roles with projects_manage) only; others get 401.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Start of the reporting window (any parseable date/time). Defaults to 30 days ago.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "description": "End of the reporting window. Defaults to now.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only projects with this status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "completed",
+                "on_hold",
+                "archived"
+              ]
+            }
+          },
+          {
+            "name": "contact_id",
+            "in": "query",
+            "required": false,
+            "description": "Only projects for this contact.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{id}": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "operationId": "api-v1-accounts-projects-show",
+        "summary": "Get a project",
+        "description": "Returns a project with its task and milestone statistics. Available to administrators, agents and custom roles with a projects permission; non-administrators only reach projects they are a member of (otherwise 401).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project display id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "description": "Project display id (per-account number used in URLs)."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "completed",
+                        "on_hold",
+                        "archived"
+                      ]
+                    },
+                    "health_status": {
+                      "type": "string",
+                      "enum": [
+                        "completed",
+                        "overdue",
+                        "at_risk",
+                        "on_track"
+                      ],
+                      "description": "Computed health."
+                    },
+                    "color": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "deadline": {
+                      "type": "string",
+                      "format": "date",
+                      "nullable": true
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "contact": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "created_by": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "task_count": {
+                      "type": "integer"
+                    },
+                    "task_completed_count": {
+                      "type": "integer"
+                    },
+                    "milestone_count": {
+                      "type": "integer"
+                    },
+                    "task_stats": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "pending": {
+                          "type": "integer"
+                        },
+                        "in_progress": {
+                          "type": "integer"
+                        },
+                        "completed": {
+                          "type": "integer"
+                        },
+                        "completion_rate": {
+                          "type": "number",
+                          "description": "Percentage of tasks completed."
+                        }
+                      }
+                    },
+                    "milestone_stats": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "completed": {
+                          "type": "integer"
+                        },
+                        "overdue": {
+                          "type": "integer"
+                        },
+                        "upcoming": {
+                          "type": "integer",
+                          "description": "Incomplete milestones due in the next 7 days."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized, or not a member of the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Projects"
+        ],
+        "operationId": "updateProject",
+        "summary": "Update project",
+        "description": "Updates an existing project. Non-administrators can only update projects they are a member of (otherwise 401).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/project_create"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Project updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/project"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Projects"
+        ],
+        "operationId": "api-v1-accounts-projects-destroy",
+        "summary": "Delete a project",
+        "description": "Permanently deletes a project with its tasks, milestones, members, discussions, activity and linked-conversation records. Administrators (or custom roles with projects_manage, on projects they are a member of) only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project display id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted (empty body)"
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -241,7 +1113,12 @@
           "404": {
             "$ref": "#/components/responses/not_found"
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -277,120 +1154,832 @@
           "422": {
             "$ref": "#/components/responses/unprocessable"
           }
-        }
+        },
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ]
       }
     },
-    "/api/v1/accounts/{account_id}/internal_channels": {
+    "/api/v1/accounts/{account_id}/projects/{project_id}/activities": {
       "get": {
         "tags": [
-          "Internal Channels"
+          "Project activity"
         ],
-        "operationId": "listInternalChannels",
-        "summary": "List internal channels",
-        "description": "Returns all internal team channels for the account.",
+        "operationId": "api-v1-accounts-projects-activities-index",
+        "summary": "List project activity",
+        "description": "Returns the activity log of a project (task created, updated and deleted events), paginated. Available to administrators and agents.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project display id.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, starting at 1.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Internal channels list",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/internal_channel"
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "action_type": {
+                            "type": "string",
+                            "description": "Event type, e.g. `task_created`, `task_updated`, `task_deleted`."
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Usually the task title."
+                          },
+                          "metadata": {
+                            "type": "object",
+                            "additionalProperties": true,
+                            "description": "Event details such as `task_id` and the new `status`."
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "user": {
+                            "type": "object",
+                            "description": "Who made the change; omitted when unknown.",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "total_pages": {
+                          "type": "integer"
+                        },
+                        "total_count": {
+                          "type": "integer"
+                        }
+                      }
+                    }
                   }
                 }
               }
             }
           },
           "401": {
-            "$ref": "#/components/responses/unauthorized"
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/conversations": {
+      "get": {
+        "tags": [
+          "Project conversations"
+        ],
+        "operationId": "api-v1-accounts-projects-conversations-index",
+        "summary": "List linked conversations",
+        "description": "Lists the conversations linked to a project, with each conversation's status and contact.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Project number (`display_id`), not the database ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "description": "Link ID; use it to unlink."
+                          },
+                          "conversation_id": {
+                            "type": "integer",
+                            "description": "Internal conversation ID."
+                          },
+                          "funnel_card_id": {
+                            "type": "integer",
+                            "nullable": true,
+                            "description": "Deal linked along with the conversation."
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "conversation": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "display_id": {
+                                "type": "integer"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "open",
+                                  "resolved",
+                                  "pending",
+                                  "snoozed"
+                                ]
+                              },
+                              "contact": {
+                                "type": "object",
+                                "description": "Omitted when the conversation has no contact.",
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials, or the user is not allowed to perform this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },
       "post": {
         "tags": [
-          "Internal Channels"
+          "Project conversations"
         ],
-        "operationId": "createInternalChannel",
-        "summary": "Create internal channel",
-        "description": "Creates a new internal team channel.",
+        "operationId": "api-v1-accounts-projects-conversations-create",
+        "summary": "Link a conversation to a project",
+        "description": "Links a conversation to a project. The conversation's first deal, if any, is linked with it. Needs project edit rights (administrators, agents, or a custom role with `projects_edit`/`projects_manage`).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Project number (`display_id`), not the database ID."
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/internal_channel_create"
+                "type": "object",
+                "required": [
+                  "conversation_id"
+                ],
+                "properties": {
+                  "conversation_id": {
+                    "type": "integer",
+                    "description": "Conversation number (`display_id`) shown in the dashboard."
+                  }
+                }
               }
             }
           }
         },
         "responses": {
-          "201": {
-            "description": "Channel created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/internal_channel"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/unauthorized"
-          },
-          "422": {
-            "$ref": "#/components/responses/unprocessable"
-          }
-        }
-      }
-    },
-    "/api/v1/accounts/{account_id}/internal_channels/{id}/messages": {
-      "get": {
-        "tags": [
-          "Internal Channels"
-        ],
-        "operationId": "listInternalChannelMessages",
-        "summary": "List channel messages",
-        "description": "Returns messages in an internal channel.",
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "default": 1
-            }
-          }
-        ],
-        "responses": {
           "200": {
-            "description": "Messages list",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/internal_channel_message"
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "description": "Link ID."
+                    },
+                    "conversation_id": {
+                      "type": "integer",
+                      "description": "Internal conversation ID."
+                    },
+                    "funnel_card_id": {
+                      "type": "integer",
+                      "nullable": true
+                    }
                   }
                 }
               }
             }
           },
           "401": {
-            "$ref": "#/components/responses/unauthorized"
+            "description": "Missing or invalid credentials, or the user is not allowed to perform this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "$ref": "#/components/responses/not_found"
+            "description": "The project or conversation does not exist in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The conversation is already linked to this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Validation errors, joined."
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Attributes that failed validation."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/conversations/{id}": {
+      "delete": {
+        "tags": [
+          "Project conversations"
+        ],
+        "operationId": "api-v1-accounts-projects-conversations-destroy",
+        "summary": "Unlink a conversation from a project",
+        "description": "Removes a conversation link from a project; the conversation itself is untouched. Account administrators, or users whose custom role has `projects_manage`, only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Project number (`display_id`), not the database ID."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Link ID from the list endpoint, not the conversation ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unlinked. Empty body."
+          },
+          "401": {
+            "description": "Missing or invalid credentials, or the user is not allowed to perform this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist in this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/discussions": {
+      "get": {
+        "tags": [
+          "Project discussions"
+        ],
+        "operationId": "api-v1-accounts-projects-discussions-index",
+        "summary": "List project discussions",
+        "description": "Returns all discussion threads of a project, ordered, with the user who started each one. Requires view access to projects (administrator, agent, or a custom role with a projects permission).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "created_by": {
+                            "type": "object",
+                            "description": "Omitted when the author no longer exists.",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized for this action."
+          },
+          "404": {
+            "description": "Project, discussion or comment not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },
       "post": {
         "tags": [
-          "Internal Channels"
+          "Project discussions"
         ],
-        "operationId": "sendInternalChannelMessage",
-        "summary": "Send message to channel",
-        "description": "Sends a message to an internal channel.",
+        "operationId": "api-v1-accounts-projects-discussions-create",
+        "summary": "Create a project discussion",
+        "description": "Starts a new discussion thread on a project; the calling user is recorded as its author. Requires edit access to projects (administrator, agent, or a custom role with projects_edit / projects_manage).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project_discussion"
+                ],
+                "properties": {
+                  "project_discussion": {
+                    "type": "object",
+                    "required": [
+                      "title"
+                    ],
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "description": "Discussion title. Required."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Opening post / body of the discussion."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized for this action."
+          },
+          "404": {
+            "description": "Project, discussion or comment not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/discussions/{discussion_id}/comments": {
+      "get": {
+        "tags": [
+          "Project discussions"
+        ],
+        "operationId": "api-v1-accounts-projects-discussions-comments-index",
+        "summary": "List discussion comments",
+        "description": "Returns all comments on a project discussion, ordered, each with its author. Requires view access to projects.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "discussion_id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the discussion.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "user": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized for this action."
+          },
+          "404": {
+            "description": "Project, discussion or comment not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Project discussions"
+        ],
+        "operationId": "api-v1-accounts-projects-discussions-comments-create",
+        "summary": "Add a discussion comment",
+        "description": "Posts a comment on a project discussion as the calling user. Requires edit access to projects (administrator, agent, or a custom role with projects_edit / projects_manage).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "discussion_id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the discussion.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -403,14 +1992,7 @@
                 "properties": {
                   "content": {
                     "type": "string",
-                    "description": "Message text content"
-                  },
-                  "attachments": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Attachment URLs or blob IDs"
+                    "description": "Comment text. Sent at the top level, not nested. Cannot be blank."
                   }
                 }
               }
@@ -418,42 +2000,1530 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "Message sent",
+          "200": {
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/internal_channel_message"
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "content": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
                 }
               }
             }
           },
           "401": {
-            "$ref": "#/components/responses/unauthorized"
+            "description": "Not authorized for this action."
           },
           "404": {
-            "$ref": "#/components/responses/not_found"
+            "description": "Project, discussion or comment not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/v1/accounts/{account_id}/internal_channels/{id}/messages/{message_id}/pin": {
-      "post": {
+    "/api/v1/accounts/{account_id}/projects/{project_id}/discussions/{discussion_id}/comments/{id}": {
+      "delete": {
         "tags": [
-          "Internal Channels"
+          "Project discussions"
         ],
-        "operationId": "pinInternalChannelMessage",
-        "summary": "Pin message",
-        "description": "Pins a message in an internal channel.",
+        "operationId": "api-v1-accounts-projects-discussions-comments-destroy",
+        "summary": "Delete a discussion comment",
+        "description": "Permanently deletes a comment from a project discussion. Requires manage access to projects (administrator, or a custom role with projects_manage); authors cannot delete their own comments without it.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "discussion_id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the discussion.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the comment.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Message pinned"
+            "description": "Deleted. Empty body."
           },
           "401": {
-            "$ref": "#/components/responses/unauthorized"
+            "description": "Not authorized for this action."
           },
           "404": {
-            "$ref": "#/components/responses/not_found"
+            "description": "Project, discussion or comment not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/discussions/{id}": {
+      "get": {
+        "tags": [
+          "Project discussions"
+        ],
+        "operationId": "api-v1-accounts-projects-discussions-show",
+        "summary": "Get a project discussion",
+        "description": "Returns a single discussion thread of a project. Requires view access to projects.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the discussion.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized for this action."
+          },
+          "404": {
+            "description": "Project, discussion or comment not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Project discussions"
+        ],
+        "operationId": "api-v1-accounts-projects-discussions-update",
+        "summary": "Update a project discussion",
+        "description": "Changes the title or description of a discussion. Requires edit access to projects. PUT and PATCH behave the same; only the fields sent are changed.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the discussion.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project_discussion"
+                ],
+                "properties": {
+                  "project_discussion": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "description": "Discussion title. Cannot be blank."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Opening post / body of the discussion."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized for this action."
+          },
+          "404": {
+            "description": "Project, discussion or comment not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Project discussions"
+        ],
+        "operationId": "api-v1-accounts-projects-discussions-destroy",
+        "summary": "Delete a project discussion",
+        "description": "Permanently deletes a discussion and its comments. Requires manage access to projects (administrator, or a custom role with projects_manage).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the discussion.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted. Empty body."
+          },
+          "401": {
+            "description": "Not authorized for this action."
+          },
+          "404": {
+            "description": "Project, discussion or comment not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/members": {
+      "get": {
+        "tags": [
+          "Project members"
+        ],
+        "operationId": "api-v1-accounts-projects-members-index",
+        "summary": "List project members",
+        "description": "Returns the members of a project with their project role and basic user details. Available to administrators, agents and custom roles with any projects permission.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display id of the project (the per-account project number, not the database id).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "description": "Project membership id (used to remove the member)."
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "viewer",
+                              "member",
+                              "admin"
+                            ]
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "user": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "email": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Project members"
+        ],
+        "operationId": "api-v1-accounts-projects-members-create",
+        "summary": "Add a project member",
+        "description": "Adds a user to a project with the given project role. Available to administrators, agents and custom roles with the projects_edit or projects_manage permission. A user can only be a member of a project once.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display id of the project (the per-account project number, not the database id).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project_member"
+                ],
+                "properties": {
+                  "project_member": {
+                    "type": "object",
+                    "required": [
+                      "user_id"
+                    ],
+                    "properties": {
+                      "user_id": {
+                        "type": "integer",
+                        "description": "Id of the user to add."
+                      },
+                      "role": {
+                        "type": "string",
+                        "enum": [
+                          "viewer",
+                          "member",
+                          "admin"
+                        ],
+                        "default": "member",
+                        "description": "Role within the project. Project admins can edit the project."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Member added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "description": "Project membership id."
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "viewer",
+                        "member",
+                        "admin"
+                      ]
+                    },
+                    "user_id": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found, (for a non-administrator) not a project the caller is a member of, or the user is not a member of this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Missing project_member parameter, or the user is already a member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/members/{id}": {
+      "delete": {
+        "tags": [
+          "Project members"
+        ],
+        "operationId": "api-v1-accounts-projects-members-destroy",
+        "summary": "Remove a project member",
+        "description": "Removes a member from a project. Administrators and custom roles with the projects_manage permission only.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display id of the project (the per-account project number, not the database id).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project membership id (the `id` from the members list, not the user id).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Member removed (empty body)"
+          },
+          "404": {
+            "description": "Project or membership not found, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/milestones": {
+      "get": {
+        "tags": [
+          "Project milestones"
+        ],
+        "operationId": "api-v1-accounts-projects-milestones-index",
+        "summary": "List project milestones",
+        "description": "Returns all milestones of a project ordered by position. Requires view access to projects (administrator, agent, or a custom role with a projects permission).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "due_date": {
+                            "type": "string",
+                            "format": "date",
+                            "nullable": true
+                          },
+                          "completed": {
+                            "type": "boolean"
+                          },
+                          "assigned_to_id": {
+                            "type": "integer",
+                            "nullable": true,
+                            "description": "ID of the user responsible for the milestone."
+                          },
+                          "position": {
+                            "type": "integer",
+                            "description": "Sort order within the project (ascending)."
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized for this action."
+          },
+          "404": {
+            "description": "Project or milestone not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Project milestones"
+        ],
+        "operationId": "api-v1-accounts-projects-milestones-create",
+        "summary": "Create a project milestone",
+        "description": "Adds a milestone to a project. Requires edit access to projects (administrator, agent, or a custom role with projects_edit / projects_manage).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project_milestone"
+                ],
+                "properties": {
+                  "project_milestone": {
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Milestone name. Required."
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Due date (YYYY-MM-DD). The assignee is notified once it passes while the milestone is incomplete."
+                      },
+                      "position": {
+                        "type": "integer",
+                        "description": "Sort order within the project. Defaults to 0."
+                      },
+                      "completed": {
+                        "type": "boolean",
+                        "description": "Whether the milestone is done. Defaults to false."
+                      },
+                      "assigned_to_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "ID of the user responsible for the milestone."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "due_date": {
+                      "type": "string",
+                      "format": "date",
+                      "nullable": true
+                    },
+                    "completed": {
+                      "type": "boolean"
+                    },
+                    "assigned_to_id": {
+                      "type": "integer",
+                      "nullable": true,
+                      "description": "ID of the user responsible for the milestone."
+                    },
+                    "position": {
+                      "type": "integer",
+                      "description": "Sort order within the project (ascending)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized for this action."
+          },
+          "404": {
+            "description": "Project or milestone not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (for example a blank name).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/milestones/{id}": {
+      "patch": {
+        "tags": [
+          "Project milestones"
+        ],
+        "operationId": "api-v1-accounts-projects-milestones-update",
+        "summary": "Update a project milestone",
+        "description": "Changes a milestone, for example to mark it completed, reschedule or reassign it. Requires edit access to projects. PUT and PATCH behave the same; only the fields sent are changed.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the milestone.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project_milestone"
+                ],
+                "properties": {
+                  "project_milestone": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Milestone name. Cannot be blank."
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Due date (YYYY-MM-DD). The assignee is notified once it passes while the milestone is incomplete."
+                      },
+                      "position": {
+                        "type": "integer",
+                        "description": "Sort order within the project. Defaults to 0."
+                      },
+                      "completed": {
+                        "type": "boolean",
+                        "description": "Whether the milestone is done. Defaults to false."
+                      },
+                      "assigned_to_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "ID of the user responsible for the milestone."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "due_date": {
+                      "type": "string",
+                      "format": "date",
+                      "nullable": true
+                    },
+                    "completed": {
+                      "type": "boolean"
+                    },
+                    "assigned_to_id": {
+                      "type": "integer",
+                      "nullable": true,
+                      "description": "ID of the user responsible for the milestone."
+                    },
+                    "position": {
+                      "type": "integer",
+                      "description": "Sort order within the project (ascending)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized for this action."
+          },
+          "404": {
+            "description": "Project or milestone not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (for example a blank name).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Project milestones"
+        ],
+        "operationId": "api-v1-accounts-projects-milestones-destroy",
+        "summary": "Delete a project milestone",
+        "description": "Permanently deletes a milestone; tasks linked to it are kept and simply unlinked. Requires manage access to projects (administrator, or a custom role with projects_manage).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Display ID of the project (the per-account number shown in the UI, not the database ID).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the milestone.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted. Empty body."
+          },
+          "401": {
+            "description": "Not authorized for this action."
+          },
+          "404": {
+            "description": "Project or milestone not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/tasks/reorder": {
+      "post": {
+        "tags": [
+          "Project tasks"
+        ],
+        "operationId": "api-v1-accounts-projects-tasks-reorder",
+        "summary": "Reorder project tasks",
+        "description": "Sets the order of tasks in a project. Each task's position becomes its index in `task_ids`; ids that do not belong to the project are ignored.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project display_id (account-scoped number).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "task_ids": {
+                    "type": "array",
+                    "description": "Task ids in the new order.",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reordered. The response has no body."
+          },
+          "401": {
+            "description": "The user lacks the required projects permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/projects/{project_id}/tasks/{id}": {
+      "patch": {
+        "tags": [
+          "Project tasks"
+        ],
+        "operationId": "api-v1-accounts-projects-tasks-update",
+        "summary": "Update a project task",
+        "description": "Updates a task in a project. Moving a task to `completed` sets `completed_at`, and any status change is logged in the project activity feed. Available to administrators and agents.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project display_id (account-scoped number).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Task id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project_task"
+                ],
+                "properties": {
+                  "project_task": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "pending",
+                          "in_progress",
+                          "completed"
+                        ]
+                      },
+                      "priority": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high",
+                          "urgent"
+                        ]
+                      },
+                      "due_date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "milestone_id": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "assigned_to_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "User id of the assignee."
+                      },
+                      "position": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "in_progress",
+                        "completed"
+                      ]
+                    },
+                    "priority": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "urgent"
+                      ]
+                    },
+                    "due_date": {
+                      "type": "string",
+                      "format": "date",
+                      "nullable": true
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "completed_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "assigned_to": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "milestone": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "is_overdue": {
+                      "type": "boolean",
+                      "description": "True when the due date has passed and the task is not completed."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user lacks the required projects permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project or task not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (for example a blank title) or the `project_task` key is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Project tasks"
+        ],
+        "operationId": "api-v1-accounts-projects-tasks-destroy",
+        "summary": "Delete a project task",
+        "description": "Deletes a task and logs the deletion in the project activity feed. Administrators only (or custom roles with the projects manage permission).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "description": "Project display_id (account-scoped number).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Task id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted. The response has no body."
+          },
+          "401": {
+            "description": "The user lacks the required projects permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project or task not found in this account, or (for a non-administrator) not a project the caller is a member of.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_response"
+                }
+              }
+            }
           }
         }
       }
@@ -461,42 +3531,60 @@
   },
   "components": {
     "securitySchemes": {
+      "userBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using a user API token from **Profile Settings**."
+      },
+      "agentBotBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using an agent bot token from **Settings → Agent Bots**."
+      },
+      "platformAppBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using the platform token you get from us."
+      },
       "userApiKey": {
         "type": "apiKey",
         "in": "header",
         "name": "api_access_token",
-        "description": "All API requests must include the `api_access_token` header with a valid agent or administrator token."
+        "description": "Find your API token in **Profile Settings**. The `api_access_token` header remains supported, but will be deprecated in a future release. For new integrations, use Bearer authentication."
+      },
+      "agentBotApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your agent bot token in **Settings → Agent Bots**. Agent bot tokens can access only bot-permitted APIs."
+      },
+      "platformAppApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "The platform token you get from us. Platform app tokens can provision agent bots, accounts, users, and roles."
       }
     },
     "parameters": {
       "account_id": {
+        "in": "path",
         "name": "account_id",
-        "in": "path",
-        "required": true,
         "schema": {
           "type": "integer"
         },
-        "description": "Numeric ID of the account"
-      },
-      "id": {
-        "name": "id",
-        "in": "path",
         "required": true,
-        "schema": {
-          "type": "integer"
-        },
-        "description": "Numeric ID of the resource"
+        "description": "The numeric ID of the account"
       }
     },
     "responses": {
-      "unauthorized": {
-        "description": "Authentication failed \u2013 invalid or missing api_access_token"
-      },
       "not_found": {
         "description": "Resource not found"
       },
+      "unauthorized": {
+        "description": "Authentication failed – invalid or missing api_access_token"
+      },
       "unprocessable": {
-        "description": "Unprocessable entity \u2013 validation errors",
+        "description": "Unprocessable entity – validation errors",
         "content": {
           "application/json": {
             "schema": {
@@ -515,694 +3603,12 @@
       }
     },
     "schemas": {
-      "campaign_analytics": {
+      "error_response": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "campaign_id": {
-            "type": "integer"
-          },
-          "total_sent": {
-            "type": "integer"
-          },
-          "total_delivered": {
-            "type": "integer"
-          },
-          "total_read": {
-            "type": "integer"
-          },
-          "total_failed": {
-            "type": "integer"
-          },
-          "delivery_rate": {
-            "type": "number",
-            "format": "float"
-          },
-          "read_rate": {
-            "type": "number",
-            "format": "float"
-          },
-          "executions": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "execution_id": {
-                  "type": "integer"
-                },
-                "status": {
-                  "type": "string"
-                },
-                "started_at": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "completed_at": {
-                  "type": "string",
-                  "format": "date-time"
-                }
-              }
-            }
-          }
-        }
-      },
-      "campaign_scheduler": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "campaign_id": {
-            "type": "integer"
-          },
-          "schedule_type": {
+          "error": {
             "type": "string",
-            "enum": [
-              "once",
-              "recurring"
-            ]
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "timezone": {
-            "type": "string",
-            "example": "Asia/Riyadh"
-          },
-          "recurrence_pattern": {
-            "type": "string",
-            "example": "weekly"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "campaign_scheduler_create": {
-        "type": "object",
-        "required": [
-          "campaign_id",
-          "schedule_type",
-          "scheduled_at",
-          "timezone"
-        ],
-        "properties": {
-          "campaign_id": {
-            "type": "integer"
-          },
-          "schedule_type": {
-            "type": "string",
-            "enum": [
-              "once",
-              "recurring"
-            ]
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "timezone": {
-            "type": "string",
-            "example": "Asia/Riyadh"
-          },
-          "recurrence_pattern": {
-            "type": "string",
-            "enum": [
-              "daily",
-              "weekly",
-              "monthly"
-            ],
-            "description": "Required when schedule_type is recurring"
-          }
-        }
-      },
-      "campaign_contact_list": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "contacts_count": {
-            "type": "integer"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "campaign_contact_list_create": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "contacts": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Array of phone numbers or contact IDs"
-          }
-        }
-      },
-      "whatsapp_template": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "MARKETING",
-              "UTILITY",
-              "AUTHENTICATION"
-            ]
-          },
-          "language": {
-            "type": "string",
-            "example": "en_US"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "pending",
-              "approved",
-              "rejected",
-              "paused"
-            ]
-          },
-          "whatsapp_channel_id": {
-            "type": "integer"
-          },
-          "parameter_format": {
-            "type": "string",
-            "enum": [
-              "named",
-              "positional"
-            ]
-          },
-          "components": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/whatsapp_template_component"
-            }
-          },
-          "variable_mappings": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "whatsapp_template_create": {
-        "type": "object",
-        "required": [
-          "name",
-          "category",
-          "language",
-          "whatsapp_channel_id"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "MARKETING",
-              "UTILITY",
-              "AUTHENTICATION"
-            ]
-          },
-          "language": {
-            "type": "string",
-            "example": "en_US"
-          },
-          "whatsapp_channel_id": {
-            "type": "integer"
-          },
-          "parameter_format": {
-            "type": "string",
-            "enum": [
-              "named",
-              "positional"
-            ],
-            "description": "Variable format style for body placeholders"
-          },
-          "components": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/whatsapp_template_component"
-            }
-          },
-          "variable_mappings": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Map of variable names to contact attribute paths"
-          }
-        }
-      },
-      "whatsapp_template_component": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "HEADER",
-              "BODY",
-              "FOOTER",
-              "BUTTONS",
-              "CAROUSEL"
-            ]
-          },
-          "format": {
-            "type": "string",
-            "enum": [
-              "TEXT",
-              "IMAGE",
-              "VIDEO",
-              "DOCUMENT",
-              "AUDIO"
-            ],
-            "description": "Applicable to HEADER type"
-          },
-          "text": {
-            "type": "string"
-          },
-          "buttons": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "type": "string",
-                  "enum": [
-                    "QUICK_REPLY",
-                    "URL",
-                    "PHONE_NUMBER",
-                    "COPY_CODE"
-                  ]
-                },
-                "text": {
-                  "type": "string"
-                },
-                "url": {
-                  "type": "string"
-                },
-                "phone_number": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "cards": {
-            "type": "array",
-            "description": "Cards for CAROUSEL component type",
-            "items": {
-              "type": "object",
-              "properties": {
-                "components": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/whatsapp_template_component"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "whatsapp_flow": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "published",
-              "deprecated",
-              "blocked"
-            ]
-          },
-          "endpoint_uri": {
-            "type": "string"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "meta_flow_id": {
-            "type": "string"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "whatsapp_flow_create": {
-        "type": "object",
-        "required": [
-          "name",
-          "inbox_id"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "endpoint_uri": {
-            "type": "string"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "flow_json": {
-            "type": "object",
-            "description": "WhatsApp Flow JSON schema definition"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "appointment": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "service_id": {
-            "type": "integer"
-          },
-          "provider_id": {
-            "type": "integer"
-          },
-          "appointment_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "confirmed",
-              "completed",
-              "cancelled",
-              "rescheduled"
-            ]
-          },
-          "notes": {
-            "type": "string"
-          },
-          "cancellation_reason": {
-            "type": "string"
-          },
-          "conversation_id": {
-            "type": "integer"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "appointment_create": {
-        "type": "object",
-        "required": [
-          "contact_id",
-          "service_id",
-          "provider_id",
-          "appointment_at"
-        ],
-        "properties": {
-          "contact_id": {
-            "type": "integer"
-          },
-          "service_id": {
-            "type": "integer"
-          },
-          "provider_id": {
-            "type": "integer"
-          },
-          "appointment_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "notes": {
-            "type": "string"
-          },
-          "conversation_id": {
-            "type": "integer"
-          }
-        }
-      },
-      "appointment_service": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "duration_minutes": {
-            "type": "integer"
-          },
-          "default_price": {
-            "type": "number",
-            "format": "float"
-          },
-          "color": {
-            "type": "string",
-            "example": "#3B82F6"
-          },
-          "is_active": {
-            "type": "boolean"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "appointment_service_create": {
-        "type": "object",
-        "required": [
-          "name",
-          "duration_minutes"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "duration_minutes": {
-            "type": "integer"
-          },
-          "default_price": {
-            "type": "number",
-            "format": "float"
-          },
-          "color": {
-            "type": "string",
-            "example": "#3B82F6"
-          },
-          "is_active": {
-            "type": "boolean",
-            "default": true
-          }
-        }
-      },
-      "provider": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "specialty": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#10B981"
-          },
-          "is_active": {
-            "type": "boolean"
-          },
-          "service_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "provider_create": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "specialty": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#10B981"
-          },
-          "is_active": {
-            "type": "boolean",
-            "default": true
-          },
-          "service_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            },
-            "description": "IDs of services this provider offers"
-          }
-        }
-      },
-      "scheduled_message": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "content": {
-            "type": "string"
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "sent",
-              "cancelled",
-              "failed"
-            ]
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "conversation_id": {
-            "type": "integer"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "template_params": {
-            "type": "object"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "scheduled_message_create": {
-        "type": "object",
-        "required": [
-          "scheduled_at",
-          "inbox_id"
-        ],
-        "properties": {
-          "content": {
-            "type": "string",
-            "description": "Plain text message content"
-          },
-          "scheduled_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "conversation_id": {
-            "type": "integer"
-          },
-          "contact_id": {
-            "type": "integer"
-          },
-          "template_params": {
-            "type": "object",
-            "description": "WhatsApp template parameters if sending a template message"
+            "example": "Unauthorized"
           }
         }
       },
@@ -1350,247 +3756,6 @@
           "due_at": {
             "type": "string",
             "format": "date-time"
-          }
-        }
-      },
-      "internal_channel": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "channel_type": {
-            "type": "string",
-            "enum": [
-              "public",
-              "private",
-              "direct"
-            ]
-          },
-          "member_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "internal_channel_create": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "channel_type": {
-            "type": "string",
-            "enum": [
-              "public",
-              "private",
-              "direct"
-            ],
-            "default": "public"
-          },
-          "member_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          }
-        }
-      },
-      "internal_channel_message": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "channel_id": {
-            "type": "integer"
-          },
-          "content": {
-            "type": "string"
-          },
-          "author_id": {
-            "type": "integer"
-          },
-          "pinned": {
-            "type": "boolean"
-          },
-          "attachments": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "customer_pulse_entry": {
-        "type": "object",
-        "properties": {
-          "conversation_id": {
-            "type": "integer"
-          },
-          "sentiment": {
-            "type": "string",
-            "enum": [
-              "positive",
-              "neutral",
-              "negative"
-            ]
-          },
-          "score": {
-            "type": "number",
-            "format": "float"
-          },
-          "analyzed_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "inbox_id": {
-            "type": "integer"
-          },
-          "agent_id": {
-            "type": "integer"
-          }
-        }
-      },
-      "customer_pulse_summary": {
-        "type": "object",
-        "properties": {
-          "total_analyzed": {
-            "type": "integer"
-          },
-          "positive_count": {
-            "type": "integer"
-          },
-          "neutral_count": {
-            "type": "integer"
-          },
-          "negative_count": {
-            "type": "integer"
-          },
-          "positive_percentage": {
-            "type": "number",
-            "format": "float"
-          },
-          "neutral_percentage": {
-            "type": "number",
-            "format": "float"
-          },
-          "negative_percentage": {
-            "type": "number",
-            "format": "float"
-          },
-          "average_score": {
-            "type": "number",
-            "format": "float"
-          }
-        }
-      },
-      "outbound_report_timeseries": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "timestamp": {
-                  "type": "integer"
-                },
-                "sent": {
-                  "type": "integer"
-                },
-                "delivered": {
-                  "type": "integer"
-                },
-                "read": {
-                  "type": "integer"
-                },
-                "failed": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        }
-      },
-      "outbound_report_summary": {
-        "type": "object",
-        "properties": {
-          "total_sent": {
-            "type": "integer"
-          },
-          "total_delivered": {
-            "type": "integer"
-          },
-          "total_read": {
-            "type": "integer"
-          },
-          "total_failed": {
-            "type": "integer"
-          },
-          "delivery_rate": {
-            "type": "number",
-            "format": "float"
-          },
-          "read_rate": {
-            "type": "number",
-            "format": "float"
-          }
-        }
-      },
-      "template_performance": {
-        "type": "object",
-        "properties": {
-          "template_name": {
-            "type": "string"
-          },
-          "language": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "total_sent": {
-            "type": "integer"
-          },
-          "total_delivered": {
-            "type": "integer"
-          },
-          "total_read": {
-            "type": "integer"
-          },
-          "total_failed": {
-            "type": "integer"
-          },
-          "delivery_rate": {
-            "type": "number",
-            "format": "float"
-          },
-          "read_rate": {
-            "type": "number",
-            "format": "float"
           }
         }
       }

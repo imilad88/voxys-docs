@@ -1,0 +1,150 @@
+---
+title: Quickstart
+description: From sign-up to a delivered WhatsApp message through the API in about 10 minutes, on Developer Free.
+sidebarTitle: Quickstart
+---
+
+By the end of this page you will have sent a WhatsApp template from `curl`, received the customer's reply on your server, sent a WhatsApp Flow, and replied on Instagram, all through one endpoint.
+
+**You need:** a phone number that can receive an SMS or call (not already on WhatsApp, or one you can move), a Facebook account, and a payment card for Meta.
+
+<Steps>
+  <Step title="Sign up as a developer">
+    Create an account at `https://connect.voxys.ai`. In onboarding, choose the goal **Build with the API (developer)** and the plan **Developer Free · BHD 0**. No card is needed.
+
+    You land on **Developer home**. Each card turns green when it is done.
+  </Step>
+
+  <Step title="Connect your WhatsApp number">
+    On the **Connect a WhatsApp number** card, choose **Connect a number**. Meta's sign-up window opens:
+
+    1. Pick or create your business and your WhatsApp **messaging account**.
+    2. Add and verify your phone number.
+    3. **Add your own card** on the messaging account when Meta asks. On Developer Free, Meta charges your card for its messages; we charge only a 5% platform fee (see [Pricing](/developers/pricing)).
+
+    The card then shows your phone number ID, messaging account ID, quality rating and messaging limit. Your number is now an **inbox**; you need its ID (the API key card's `curl` example fills it in).
+  </Step>
+
+  <Step title="Add a little to your wallet">
+    The 5% platform fee is reserved from your [wallet](/developers/wallet) when a template is sent. Choose **Top up** on the Wallet card and add a small amount: one marketing message to Bahrain costs a platform fee of BHD 0.0008. Bank transfer top-ups are free; card top-ups carry the gateway fee on its own line.
+  </Step>
+
+  <Step title="Create an API key">
+    On the **API key** card, name the key (for example "Laptop") and choose **Create key**. Copy it now: it is **shown only once**.
+
+    ```bash
+    export VOXYS_API_KEY="vxk_..."
+    export ACCOUNT_ID=7     # from your dashboard URL: /app/accounts/7/...
+    export INBOX_ID=12      # your WhatsApp inbox
+    ```
+  </Step>
+
+  <Step title="Send a template">
+    New WhatsApp accounts come with Meta's approved `hello_world` template. Send it to your own phone:
+
+    ```bash
+    curl -X POST https://connect.voxys.ai/api/v1/accounts/$ACCOUNT_ID/outbound_messages \
+      -H "Authorization: Bearer $VOXYS_API_KEY" \
+      -H "Content-Type: application/json" \
+      -H "Idempotency-Key: quickstart-hello-1" \
+      -d '{
+        "inbox_id": '"$INBOX_ID"',
+        "to": { "phone_number": "+97336000000" },
+        "message": { "template": { "name": "hello_world", "language": "en_US" } }
+      }'
+    ```
+
+    You get `201 Created` with the contact, conversation and message IDs, and the message arrives on your phone. Run the same command again: you get `200` with `Idempotent-Replayed: true` and nothing is sent twice.
+  </Step>
+
+  <Step title="Receive the reply">
+    On the **Webhook** card, paste a URL that can receive POSTs (for a first test, a request bin such as webhook.site works) and choose **Add webhook**, then **Send test event**.
+
+    Now reply to the WhatsApp message from your phone. Your URL receives a `message_created` event:
+
+    ```json
+    {
+      "event": "message_created",
+      "message_type": "incoming",
+      "content": "Hi, is my order ready?",
+      "conversation": { "id": 42 },
+      "sender": { "id": 501, "name": "Sara", "phone_number": "+97336000000" },
+      "inbox": { "id": 12, "name": "Acme WhatsApp" }
+    }
+    ```
+
+    (Shortened. See [Webhooks](/developers/webhooks) for the full payload and how to verify the signature.)
+
+    Your reply opened WhatsApp's 24-hour window, so you can now answer with plain text:
+
+    ```bash
+    curl -X POST https://connect.voxys.ai/api/v1/accounts/$ACCOUNT_ID/outbound_messages \
+      -H "Authorization: Bearer $VOXYS_API_KEY" \
+      -H "Content-Type: application/json" \
+      -H "Idempotency-Key: quickstart-reply-1" \
+      -d '{
+        "inbox_id": '"$INBOX_ID"',
+        "to": { "contact_id": 501 },
+        "message": { "content": "Yes, it is ready for pickup!" }
+      }'
+    ```
+  </Step>
+</Steps>
+
+That's it: a delivered API message and a two-way conversation.
+
+## Next: send a WhatsApp Flow
+
+Inside the 24-hour window, send a **published** WhatsApp Flow by its Meta flow ID, with the button label:
+
+```bash
+curl -X POST https://connect.voxys.ai/api/v1/accounts/$ACCOUNT_ID/outbound_messages \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: quickstart-flow-1" \
+  -d '{
+    "inbox_id": '"$INBOX_ID"',
+    "to": { "contact_id": 501 },
+    "message": {
+      "content": "Book your table",
+      "content_attributes": { "flow_id": "1234567890", "flow_cta": "Book" }
+    }
+  }'
+```
+
+## Next: reply on Instagram
+
+1. On Developer home, **Connect other channels › Add a channel** and connect your Instagram account.
+2. Send a DM to that Instagram account from another account. Your webhook receives `message_created` with the sender's contact `id`.
+3. Reply within Meta's 24-hour window with the Instagram inbox's ID:
+
+```bash
+curl -X POST https://connect.voxys.ai/api/v1/accounts/$ACCOUNT_ID/outbound_messages \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: quickstart-ig-1" \
+  -d '{
+    "inbox_id": 15,
+    "to": { "contact_id": 502 },
+    "message": { "content": "Thanks for your message! Your order ships today." }
+  }'
+```
+
+Instagram cannot start a conversation: the person must have messaged you first (otherwise you get `recipient_not_on_inbox`), and after the window you get `window_closed`. The same call works for Messenger, Telegram, email and SMS inboxes. See [Outbound messages](/developers/outbound-messages).
+
+## Where next
+
+<CardGroup cols={2}>
+  <Card title="Outbound messages" icon="paper-plane" href="/developers/outbound-messages">
+    Every field, channel and error code.
+  </Card>
+  <Card title="Webhooks" icon="webhook" href="/developers/webhooks">
+    Events, payloads and signatures.
+  </Card>
+  <Card title="MCP" icon="robot" href="/developers/mcp">
+    Connect Claude, Cursor or ChatGPT.
+  </Card>
+  <Card title="Pricing" icon="receipt" href="/developers/pricing">
+    Cost + 5%, per market.
+  </Card>
+</CardGroup>

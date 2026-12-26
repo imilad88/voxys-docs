@@ -1,0 +1,2140 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Voxys Connect: Your own brand",
+    "description": "Brand, domains and e-mail sender of a white-label workspace",
+    "version": "4.21.0"
+  },
+  "servers": [
+    {
+      "url": "https://connect.voxys.ai"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Brand and domains"
+    },
+    {
+      "name": "Business details"
+    }
+  ],
+  "paths": {
+    "/api/v1/accounts/{account_id}/business_identity": {
+      "get": {
+        "tags": [
+          "Business details"
+        ],
+        "operationId": "api-v1-accounts-business_identities-show",
+        "summary": "Get the business identity",
+        "description": "Returns how the business appears on customer-facing documents, booking and payment pages and emails - name, colour, address, email sender name, logos and the \"Powered by\" line - with fallbacks applied. Administrators only; needs the `apps_platform` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The business identity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Business name shown to customers (display name, else the account name)."
+                    },
+                    "primary_color": {
+                      "type": "string",
+                      "description": "Brand colour (the saved colour, else the Voxys colour)."
+                    },
+                    "address": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "email_from_name": {
+                      "type": "string",
+                      "description": "Sender name on customer emails (falls back to the name)."
+                    },
+                    "logo_url": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "logo_dark_url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Dark-mode logo, else the regular logo."
+                    },
+                    "monogram": {
+                      "type": "string",
+                      "description": "Initials shown when there is no logo."
+                    },
+                    "white_label": {
+                      "type": "boolean",
+                      "description": "True when the account has white-label and hides the platform branding."
+                    },
+                    "platform_line": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "The \"Powered by\" line printed on customer documents, or null when white-label hides it.",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "display_name": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved display name (null when the account name is used)."
+                    },
+                    "support_url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved website / support URL."
+                    },
+                    "brand_color": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved brand colour (null when the Voxys colour is used)."
+                    },
+                    "can_rebrand": {
+                      "type": "boolean",
+                      "description": "Whether the account has the white-label add-on and may edit the platform-rebrand fields."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account (or not authenticated).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `apps_platform` feature is not enabled for this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "apps_platform is not enabled for this account"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Business details"
+        ],
+        "operationId": "api-v1-accounts-business_identities-update",
+        "summary": "Update the business identity",
+        "description": "Updates the business identity. Identity fields work on every account; the platform-rebrand fields (own \"Powered by\" label and link, hiding platform branding, short name, PWA colour, login messages, legal links) need the white-label add-on and are refused with 403 `white_label_required` without it. Administrators only; needs the `apps_platform` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Send only the fields to change, at the top level (not nested). Blank text clears a field so its fallback applies.",
+                "properties": {
+                  "display_name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "primary_color": {
+                    "type": "string",
+                    "description": "Hex colour, for example \"#1A73E8\"."
+                  },
+                  "address": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Plain text; HTML is stripped."
+                  },
+                  "email_from_name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "support_url": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Website or support URL (https)."
+                  },
+                  "short_name": {
+                    "type": "string",
+                    "maxLength": 12,
+                    "description": "White-label only."
+                  },
+                  "powered_by_label": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "description": "White-label only. Own label for the \"Powered by\" line."
+                  },
+                  "powered_by_url": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "White-label only (https)."
+                  },
+                  "terms_url": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "White-label only (https)."
+                  },
+                  "privacy_url": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "White-label only (https)."
+                  },
+                  "pwa_background_color": {
+                    "type": "string",
+                    "description": "White-label only. Hex colour."
+                  },
+                  "login_message_en": {
+                    "type": "string",
+                    "maxLength": 280,
+                    "description": "White-label only. Plain text."
+                  },
+                  "login_message_ar": {
+                    "type": "string",
+                    "maxLength": 280,
+                    "description": "White-label only. Plain text."
+                  },
+                  "hide_platform_branding": {
+                    "type": "boolean",
+                    "description": "White-label only. Hide the \"Powered by\" line."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The business identity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Business name shown to customers (display name, else the account name)."
+                    },
+                    "primary_color": {
+                      "type": "string",
+                      "description": "Brand colour (the saved colour, else the Voxys colour)."
+                    },
+                    "address": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "email_from_name": {
+                      "type": "string",
+                      "description": "Sender name on customer emails (falls back to the name)."
+                    },
+                    "logo_url": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "logo_dark_url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Dark-mode logo, else the regular logo."
+                    },
+                    "monogram": {
+                      "type": "string",
+                      "description": "Initials shown when there is no logo."
+                    },
+                    "white_label": {
+                      "type": "boolean",
+                      "description": "True when the account has white-label and hides the platform branding."
+                    },
+                    "platform_line": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "The \"Powered by\" line printed on customer documents, or null when white-label hides it.",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "display_name": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved display name (null when the account name is used)."
+                    },
+                    "support_url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved website / support URL."
+                    },
+                    "brand_color": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved brand colour (null when the Voxys colour is used)."
+                    },
+                    "can_rebrand": {
+                      "type": "boolean",
+                      "description": "Whether the account has the white-label add-on and may edit the platform-rebrand fields."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account (or not authenticated).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `apps_platform` feature is not enabled for this account, or a white-label-only field was sent without the white-label add-on (`white_label_required`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "white_label_required"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (too long, colour not hex, URL not https).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_branding_errors"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/business_identity/logo": {
+      "post": {
+        "tags": [
+          "Business details"
+        ],
+        "operationId": "api-v1-accounts-business_identities-upload_logo",
+        "summary": "Upload a business logo",
+        "description": "Sets the business logo (or dark-mode logo) from an uploaded file or from a public image URL, such as the logo on the business's website. PNG, JPEG, WebP or safe SVG, up to 2 MB (1 MB for SVG). The previous logo of that kind is replaced. Administrators only; needs the `apps_platform` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The image file."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "logo",
+                      "logo_dark"
+                    ],
+                    "default": "logo"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Public image URL to fetch the logo from (used when no file is sent)."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "logo",
+                      "logo_dark"
+                    ],
+                    "default": "logo"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The business identity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Business name shown to customers (display name, else the account name)."
+                    },
+                    "primary_color": {
+                      "type": "string",
+                      "description": "Brand colour (the saved colour, else the Voxys colour)."
+                    },
+                    "address": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "email_from_name": {
+                      "type": "string",
+                      "description": "Sender name on customer emails (falls back to the name)."
+                    },
+                    "logo_url": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "logo_dark_url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Dark-mode logo, else the regular logo."
+                    },
+                    "monogram": {
+                      "type": "string",
+                      "description": "Initials shown when there is no logo."
+                    },
+                    "white_label": {
+                      "type": "boolean",
+                      "description": "True when the account has white-label and hides the platform branding."
+                    },
+                    "platform_line": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "The \"Powered by\" line printed on customer documents, or null when white-label hides it.",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "display_name": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved display name (null when the account name is used)."
+                    },
+                    "support_url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved website / support URL."
+                    },
+                    "brand_color": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved brand colour (null when the Voxys colour is used)."
+                    },
+                    "can_rebrand": {
+                      "type": "boolean",
+                      "description": "Whether the account has the white-label add-on and may edit the platform-rebrand fields."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account (or not authenticated).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `apps_platform` feature is not enabled for this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "apps_platform is not enabled for this account"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No file or url given (`file_missing`), unknown `kind`, the image is invalid (wrong type, too large, too many pixels, unsafe SVG) or the URL could not be fetched (`fetch_failed`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_branding_errors"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Business details"
+        ],
+        "operationId": "api-v1-accounts-business_identities-destroy_logo",
+        "summary": "Remove a business logo",
+        "description": "Removes the current logo (or dark-mode logo) so the monogram, or the regular logo for dark mode, is used instead. Returns the updated identity. Administrators only; needs the `apps_platform` feature.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Which logo to remove.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "logo",
+                "logo_dark"
+              ],
+              "default": "logo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The business identity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Business name shown to customers (display name, else the account name)."
+                    },
+                    "primary_color": {
+                      "type": "string",
+                      "description": "Brand colour (the saved colour, else the Voxys colour)."
+                    },
+                    "address": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "email_from_name": {
+                      "type": "string",
+                      "description": "Sender name on customer emails (falls back to the name)."
+                    },
+                    "logo_url": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "logo_dark_url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Dark-mode logo, else the regular logo."
+                    },
+                    "monogram": {
+                      "type": "string",
+                      "description": "Initials shown when there is no logo."
+                    },
+                    "white_label": {
+                      "type": "boolean",
+                      "description": "True when the account has white-label and hides the platform branding."
+                    },
+                    "platform_line": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "The \"Powered by\" line printed on customer documents, or null when white-label hides it.",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "display_name": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved display name (null when the account name is used)."
+                    },
+                    "support_url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved website / support URL."
+                    },
+                    "brand_color": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Saved brand colour (null when the Voxys colour is used)."
+                    },
+                    "can_rebrand": {
+                      "type": "boolean",
+                      "description": "Whether the account has the white-label add-on and may edit the platform-rebrand fields."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account (or not authenticated).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `apps_platform` feature is not enabled for this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "apps_platform is not enabled for this account"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown `kind`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_branding_errors"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/white_label/branding": {
+      "get": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-branding-show",
+        "summary": "Get the workspace brand",
+        "description": "The account's own brand fields, its uploaded logos and app icon, the brand that applies after merging with the Voxys brand, and a palette preview of the brand colour. Administrators only; the account needs the `white_label_workspace` add-on (403 `feature_not_enabled` otherwise).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_branding"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "403": {
+            "description": "The account does not have the add-on (`feature_not_enabled`)."
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-branding-update",
+        "summary": "Update the workspace brand",
+        "description": "Saves the account's brand. Blank fields fall back to the Voxys brand. Colours are `#RRGGBB` (stored uppercase), URLs must be https, and login messages are stored as plain text. `hide_platform_branding` is kept for compatibility and no longer read: platform branding is hidden whenever the account has the `disable_branding` feature. A \"Powered by\" link is shown on customer-facing pages when `powered_by_label` or `powered_by_url` is set.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "display_name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "short_name": {
+                    "type": "string",
+                    "maxLength": 12
+                  },
+                  "primary_color": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "pwa_background_color": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "support_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 500
+                  },
+                  "terms_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 500
+                  },
+                  "privacy_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 500
+                  },
+                  "email_from_name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "login_message_en": {
+                    "type": "string",
+                    "maxLength": 280
+                  },
+                  "login_message_ar": {
+                    "type": "string",
+                    "maxLength": 280
+                  },
+                  "hide_platform_branding": {
+                    "type": "boolean"
+                  },
+                  "powered_by_label": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "powered_by_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_branding"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "403": {
+            "description": "The account does not have the add-on (`feature_not_enabled`)."
+          },
+          "422": {
+            "description": "Validation failed. `errors[].code`: `too_long`, `invalid_color`, `https_only`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_branding_errors"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/white_label/branding/assets/{kind}": {
+      "put": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-branding-asset-upload",
+        "summary": "Upload a workspace logo or app icon",
+        "description": "Uploads `logo`, `logo_dark` or `pwa_icon` as multipart `file`. PNG, WebP or JPEG up to 2 MB (the type is read from the bytes, and SVG is refused for workspaces); the app icon must be square and at least 512×512 px. The image is re-encoded without metadata and served at a permanent URL. The upload replaces the current asset of that kind.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "logo",
+                "logo_dark",
+                "pwa_icon"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_branding"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "403": {
+            "description": "The account does not have the add-on (`feature_not_enabled`)."
+          },
+          "422": {
+            "description": "The file was refused. `errors[].code`: `kind`, `file_missing`, `type`, `svg_not_allowed`, `too_large`, `unreadable`, `too_many_pixels`, `icon_size`, `processing_unavailable`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_branding_errors"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-branding-asset-delete",
+        "summary": "Remove a workspace logo or app icon",
+        "description": "Retires the current `logo`, `logo_dark` or `pwa_icon`, so the Voxys's asset applies again. The old URL keeps working until the daily cleanup purges it.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "logo",
+                "logo_dark",
+                "pwa_icon"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_branding"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "403": {
+            "description": "The account does not have the add-on (`feature_not_enabled`)."
+          },
+          "422": {
+            "description": "Unknown asset kind (`kind`)."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/white_label/domains": {
+      "get": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-domains-index",
+        "summary": "List custom domains",
+        "description": "The account's branded custom domains with their DNS records, check diagnostics and status. Administrators only; the account needs the `white_label_workspace` add-on (403 `feature_not_enabled` otherwise).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/white_label_domain"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "limit": {
+                          "type": "integer",
+                          "description": "How many custom domains the account may have (`accounts.limits.custom_domains`, default 1)."
+                        },
+                        "tls_provider": {
+                          "type": "string",
+                          "enum": [
+                            "cloudflare_saas",
+                            "caddy_on_demand",
+                            "manual"
+                          ]
+                        },
+                        "cname_target": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "403": {
+            "description": "The account does not have the add-on (`feature_not_enabled`)."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-domains-create",
+        "summary": "Add a custom domain",
+        "description": "Adds a subdomain such as `app.yourcompany.com` (IDN allowed, stored as punycode) and starts the DNS, ownership and certificate checks. Apex domains, IP addresses, reserved names and names already in use are refused with the same message.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "hostname"
+                ],
+                "properties": {
+                  "hostname": {
+                    "type": "string",
+                    "maxLength": 253
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_domain"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "403": {
+            "description": "The account does not have the add-on (`feature_not_enabled`)."
+          },
+          "422": {
+            "description": "Invalid hostname or limit reached. `errors[].code`: `invalid`, `ip_address`, `apex`, `unavailable`, `limit_reached`, `feature_not_enabled`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "attribute": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/white_label/domains/{id}": {
+      "patch": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-domains-update",
+        "summary": "Update a custom domain",
+        "description": "Makes the domain primary (the previous primary is unset) or turns \"Send everyone to this address\" on or off.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "boolean"
+                  },
+                  "redirect_main_domain": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_domain"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "403": {
+            "description": "The account does not have the add-on (`feature_not_enabled`)."
+          },
+          "404": {
+            "description": "No such domain on this account."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-domains-delete",
+        "summary": "Remove a custom domain",
+        "description": "Removes the domain; users are sent back to the main address and the hostname is released at the TLS provider.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "403": {
+            "description": "The account does not have the add-on (`feature_not_enabled`)."
+          },
+          "404": {
+            "description": "No such domain on this account."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/white_label/domains/{id}/check": {
+      "post": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-domains-check",
+        "summary": "Check a custom domain now",
+        "description": "Queues the DNS, ownership and certificate checks. A domain that failed is re-armed with a fresh 7-day window. At most once every 30 seconds per domain.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Check queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/white_label_domain"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "403": {
+            "description": "The account does not have the add-on (`feature_not_enabled`)."
+          },
+          "404": {
+            "description": "No such domain on this account."
+          },
+          "429": {
+            "description": "Checked less than 30 seconds ago (`check_too_soon`, with `retry_after` in seconds)."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/white_label/oauth_bridge_sessions": {
+      "post": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-oauth-bridge-sessions-create",
+        "summary": "Start a Meta sign-in bridge",
+        "description": "For a dashboard served on the account's own live custom domain: creates a single-use, 10-minute bridge session and returns the popup URL on the main domain, where Meta's SDK is allowed to run. The popup posts its result back to the account domain only. Administrators only; 20 requests per 10 minutes per IP.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "provider"
+                ],
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "description": "The Meta flow to run, for example WhatsApp Embedded Signup or Facebook Page login."
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "scope": {
+                        "type": "string"
+                      },
+                      "auth_type": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Bridge created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session_id": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "403": {
+            "description": "Not called from the account's own live domain (`account_domain_required`)."
+          },
+          "422": {
+            "description": "Unknown provider (`unsupported_provider`)."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/white_label/oauth_bridge_sessions/{id}": {
+      "get": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-oauth-bridge-sessions-show",
+        "summary": "Poll a Meta sign-in bridge",
+        "description": "Answers 202 with `state: pending` until the bridge popup has stored its result, then returns the result exactly once with `state: done`. Another user or account gets 404.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result (returned once)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "done"
+                      ]
+                    },
+                    "provider": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Still waiting for the popup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "pending"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not an administrator of the account."
+          },
+          "404": {
+            "description": "Unknown, expired or already consumed session, or another user's."
+          }
+        }
+      }
+    },
+    "/api/v1/white_label/account_hosts": {
+      "get": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-account-hosts-index",
+        "summary": "Branded addresses of the user's workspaces",
+        "description": "For the signed-in user's workspaces whose custom domain is enforced (primary, active, \"send everyone to this address\" on, add-on on), maps the account id to the domain's URL. Only on the main host; an account domain answers 404.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Account id to branded URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "example": {
+                    "12": "https://app.customer.com"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "404": {
+            "description": "Called on an account domain."
+          }
+        }
+      }
+    },
+    "/api/v1/white_label/sso_handoffs": {
+      "post": {
+        "tags": [
+          "Brand and domains"
+        ],
+        "operationId": "white-label-sso-handoffs-create",
+        "summary": "Continue on a workspace's branded address",
+        "description": "Returns the login URL of the account's enforced custom domain with a one-time sign-in token (5 minutes, single use), so the agent is not asked for a password again. The host comes from the stored domain, never from the request. Only on the main host.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "account_id"
+                ],
+                "properties": {
+                  "account_id": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One-time login URL on the account domain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "example": "https://app.customer.com/app/login?email=agent%40customer.com&sso_account_id=12&sso_auth_token=abc"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in."
+          },
+          "404": {
+            "description": "Not a member of the account, the account has no enforced domain, or called on an account domain."
+          },
+          "503": {
+            "description": "The sign-in token store is unavailable; try again."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "userBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using a user API token from **Profile Settings**."
+      },
+      "agentBotBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using an agent bot token from **Settings → Agent Bots**."
+      },
+      "platformAppBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using the platform token you get from us."
+      },
+      "userApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your API token in **Profile Settings**. The `api_access_token` header remains supported, but will be deprecated in a future release. For new integrations, use Bearer authentication."
+      },
+      "agentBotApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "Find your agent bot token in **Settings → Agent Bots**. Agent bot tokens can access only bot-permitted APIs."
+      },
+      "platformAppApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "api_access_token",
+        "description": "The platform token you get from us. Platform app tokens can provision agent bots, accounts, users, and roles."
+      }
+    },
+    "parameters": {
+      "account_id": {
+        "in": "path",
+        "name": "account_id",
+        "schema": {
+          "type": "integer"
+        },
+        "required": true,
+        "description": "The numeric ID of the account"
+      }
+    },
+    "schemas": {
+      "white_label_branding": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": "object",
+            "description": "The account's own values; null fields fall back to the Voxys brand.",
+            "properties": {
+              "id": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "display_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "short_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "primary_color": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pwa_background_color": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "support_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "terms_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "privacy_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "email_from_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "login_message_en": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "login_message_ar": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hide_platform_branding": {
+                "type": "boolean"
+              },
+              "powered_by_label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "powered_by_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updated_at": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          "assets": {
+            "type": "object",
+            "description": "The current logo, dark logo and app icon (null when not uploaded).",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "Permanent path such as /brand/a/{public_id}/{digest}.png"
+                    },
+                    "content_type": {
+                      "type": "string"
+                    },
+                    "byte_size": {
+                      "type": "integer"
+                    },
+                    "width": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "height": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "uploaded_at": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "effective": {
+            "type": "object",
+            "description": "The brand that applies - the Voxys brand with the account's values on top.",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "short_name": {
+                "type": "string"
+              },
+              "logo_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "logo_dark_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "primary_color": {
+                "type": "string"
+              },
+              "background_color": {
+                "type": "string"
+              },
+              "terms_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "privacy_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "support_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "email_from_name": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "installation",
+                  "account"
+                ]
+              },
+              "account_id": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "login_messages": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "hide_platform_branding": {
+                "type": "boolean"
+              },
+              "powered_by": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "installation": {
+            "type": "object",
+            "description": "The Voxys brand the blank fields fall back to (same shape as `effective`, source `installation`)."
+          },
+          "palette": {
+            "description": "Steps 1, 3, 9 and 11 of the light and dark scales (\"R G B\" triplets), the contrast of white text and an accessible shade; null while unavailable.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "light": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "dark": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "on_brand": {
+                    "type": "string"
+                  },
+                  "contrast": {
+                    "type": "number"
+                  },
+                  "accessible_hex": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "disable_branding": {
+                "type": "boolean",
+                "description": "Whether the account has the upstream disable_branding feature (the \"Hide platform branding\" switch only applies then)."
+              },
+              "asset_kinds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "max_upload_bytes": {
+                "type": "integer"
+              },
+              "min_icon_size": {
+                "type": "integer"
+              },
+              "login_message_max": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "white_label_branding_errors": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attribute": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "white_label_domain": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "hostname": {
+            "type": "string",
+            "description": "Lowercase IDNA ASCII (punycode)."
+          },
+          "unicode_hostname": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending_dns",
+              "pending_validation",
+              "active",
+              "degraded",
+              "failed",
+              "suspended",
+              "removing"
+            ]
+          },
+          "primary": {
+            "type": "boolean"
+          },
+          "redirect_main_domain": {
+            "type": "boolean",
+            "description": "Send everyone to this address."
+          },
+          "tls_provider": {
+            "type": "string",
+            "enum": [
+              "cloudflare_saas",
+              "caddy_on_demand",
+              "manual"
+            ]
+          },
+          "records": {
+            "type": "array",
+            "description": "DNS records the customer adds.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "CNAME",
+                    "TXT"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "purpose": {
+                  "type": "string",
+                  "enum": [
+                    "routing",
+                    "ownership",
+                    "provider_ownership",
+                    "certificate"
+                  ]
+                }
+              }
+            }
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "amber",
+                    "ruby"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "ssl_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_checked_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "next_check_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "verified_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "activated_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "suspended_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

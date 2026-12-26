@@ -1,0 +1,123 @@
+---
+title: Wallet
+description: The prepaid wallet that pays for WhatsApp messages - holds at send, auto top-up, low-balance alerts, and who pays Meta.
+sidebarTitle: Wallet
+---
+
+WhatsApp message charges come from a prepaid wallet in **BHD**. Each delivered message is charged at the [price](/developers/pricing) for its market and category: the full price when Voxys pays Meta, or the 5% platform fee when you pay Meta with your own card.
+
+The **Wallet** card on Developer home shows the balance, the amount held for messages in flight, what is available, this month's usage, and the price table for the markets you send to.
+
+## Top up
+
+Choose **Top up** on the Wallet card.
+
+- **Card** (MyFatoorah, Stripe): the gateway's fee (about 4%) is added on its own line at checkout.
+- **Bank transfer**: no fee. The wallet is credited once the transfer is confirmed.
+
+## Holds: reserved at send, charged on delivery
+
+So that concurrent sends can never spend more than you have, every WhatsApp send reserves its price first:
+
+1. **Held**: when the message is sent, its price is reserved, but only if `balance − held` covers it. Otherwise the message is not sent and ends with status `failed` and the reason `Insufficient WhatsApp credits. Please top up to continue sending.`
+2. **Converted**: when Meta reports the message delivered, the hold becomes the charge.
+3. **Released**: when the message fails, the hold is returned. A hold with no receipt after 24 hours is also released.
+
+**Available = balance − held.** Fifty API calls at once cannot take the wallet below zero.
+
+The same holds apply to the platform fee when you pay Meta with your own card, and to service replies past the 1,000 free per number per month.
+
+## Auto top-up
+
+Turn on auto top-up to never run dry: when a charge leaves the balance **below your threshold**, your saved card is charged a **fixed amount**.
+
+- Needs a saved card (MyFatoorah or Stripe). Add one in **Billing** first.
+- Runs **at most once every 24 hours**, however many messages cross the line.
+- The top-up is a normal invoice: once paid, the wallet is credited.
+
+Set it on the Wallet card, or through the API (administrators):
+
+```bash
+curl -X PATCH https://connect.voxys.ai/api/v1/accounts/{account_id}/developer/auto_top_up \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "enabled": true, "threshold": 2, "amount": 10 }'
+```
+
+```json
+{
+  "enabled": true,
+  "threshold": 2.0,
+  "amount": 10.0,
+  "has_card": true,
+  "last_result": null,
+  "last_result_at": null
+}
+```
+
+`GET .../developer/auto_top_up` returns the same object. `last_result` is `succeeded`, `pending`, `failed` or `no_card` after an attempt. Turning it on without a saved card, or with a threshold or amount of zero, returns `422` with an `error` message.
+
+## Low and empty alerts
+
+Two lines are watched after every charge:
+
+| Line | Default | What happens |
+|---|---|---|
+| **Low** | Below BHD 1 | Administrators get an email; `wallet.low_balance` goes to your webhooks. |
+| **Empty** | Below the price of one more service reply or utility template | Administrators get an email; `wallet.empty` goes to your webhooks. Templates stop until you top up. |
+
+Each fires once when crossed and re-arms after a top-up. See [webhook payloads](/developers/webhooks).
+
+## Who pays Meta
+
+Meta charges for every template message. Pick who pays on Developer home's **Who pays Meta** card.
+
+### My own card (Developer Free, and Developer Pro by default)
+
+You add your card to your **messaging account** in Meta's sign-up window when you connect your number. Meta charges your card its rate plus VAT; your wallet pays only the 5% platform fee per delivered message.
+
+### Voxys pays Meta for me (Developer Pro only)
+
+Voxys's card pays Meta and your wallet is charged the full price per delivered message.
+
+<Steps>
+  <Step title="Choose Voxys pays">
+    Pick **Voxys pays Meta for me** during sign-up and skip the card step in Meta's window.
+  </Step>
+  <Step title="Top up at least BHD 5">
+    Until the wallet holds BHD 5, the status is **Top up at least BHD 5 to go live** and template sends are blocked.
+  </Step>
+  <Step title="Waiting for payment setup">
+    After the first top-up, the status is **Waiting for payment setup**: we are adding our card to your messaging account. Template sends are still blocked. We check your messaging account every 10 minutes.
+  </Step>
+  <Step title="Live">
+    As soon as our card is on your messaging account, the status turns **Live** and you get a "You're live" email. Templates go out and are charged from your wallet.
+  </Step>
+</Steps>
+
+Through the API (administrators):
+
+```bash
+curl -X POST https://connect.voxys.ai/api/v1/accounts/{account_id}/developer/payment_setup \
+  -H "Authorization: Bearer $VOXYS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "mode": "voxys_pays" }'
+```
+
+```json
+{
+  "mode": "voxys_pays",
+  "status": "waiting_topup",
+  "min_topup": 5.0,
+  "available_modes": ["own_card", "voxys_pays"]
+}
+```
+
+| `status` | Meaning |
+|---|---|
+| `own_card` | You pay Meta with your own card. |
+| `waiting_topup` | Voxys pays: waiting for the first BHD 5 top-up. Templates blocked. |
+| `waiting_card` | Voxys pays: waiting for our card on your messaging account. Templates blocked. |
+| `live` | Voxys pays Meta; your wallet is charged per delivered message. |
+
+`mode` is `own_card` or `voxys_pays`. On Developer Free, `available_modes` is `["own_card"]` and choosing `voxys_pays` returns `422`.

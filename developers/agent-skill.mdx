@@ -1,0 +1,102 @@
+---
+title: Agent Skill
+description: Teach Claude and other agents to send messages and read conversations in Voxys Connect with the Voxys Agent Skill and MCP server.
+sidebarTitle: Agent Skill
+---
+
+The **Voxys Agent Skill** is a small instruction file, in the open [Agent Skills](https://agentskills.io) format, that teaches an AI agent how to use Voxys Connect: which endpoint sends a message on each channel, the 24-hour window rules, idempotency keys, how to read conversations, and when to use the MCP tools instead.
+
+Pair it with the [MCP server](/developers/mcp): the skill gives the agent the know-how, MCP (or an API key) gives it access.
+
+## What's in it
+
+```text
+voxys/
+└── SKILL.md
+```
+
+`SKILL.md` starts with:
+
+```yaml
+---
+name: voxys
+description: Send WhatsApp, Instagram, Messenger, Telegram, email and SMS messages and read customer
+  conversations in a Voxys Connect account, through the Voxys REST API (curl) or the Voxys MCP server. ...
+---
+```
+
+The agent loads the full instructions only when a task matches the description, for example "send Sara the order_ready template" or "what did the customer in conversation 42 ask?".
+
+The file lives in the `developers/agent-skill/voxys/` folder of the Voxys docs repository. Download that folder to install it.
+
+## Install
+
+<Tabs>
+  <Tab title="Claude Code">
+    Copy the `voxys` folder into your skills directory:
+
+    ```bash
+    # for you, in every project
+    mkdir -p ~/.claude/skills && cp -r voxys ~/.claude/skills/
+
+    # or for one project, shared with your team through git
+    mkdir -p .claude/skills && cp -r voxys .claude/skills/
+    ```
+
+    Claude Code picks it up in the next session.
+  </Tab>
+  <Tab title="Claude apps">
+    Zip the `voxys` folder (the zip must contain `voxys/SKILL.md`), then upload it as a custom skill in Claude's settings (Skills).
+  </Tab>
+  <Tab title="Claude API / Agent SDK">
+    Upload the folder as a custom skill with the Skills API, or place it under `.claude/skills/` in the working directory of an Agent SDK agent.
+  </Tab>
+  <Tab title="Other agents">
+    Any agent that supports Agent Skills loads a folder with a `SKILL.md`. For agents that don't, paste the contents of `SKILL.md` into the system prompt.
+  </Tab>
+</Tabs>
+
+## Give the agent access
+
+The skill reads these environment variables when it uses `curl`:
+
+```bash
+export VOXYS_BASE_URL="https://connect.voxys.ai"
+export VOXYS_ACCOUNT_ID=7
+export VOXYS_API_KEY="vxk_..."       # Developer home > API key
+```
+
+Or connect the MCP server so the agent works through tools instead, with OAuth and per-scope consent:
+
+<CodeGroup>
+```bash Claude Code
+claude mcp add --transport http voxys https://connect.voxys.ai/mcp
+```
+
+```json Claude Desktop (claude_desktop_config.json)
+{
+  "mcpServers": {
+    "voxys": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://connect.voxys.ai/mcp"]
+    }
+  }
+}
+```
+
+```json Cursor (.cursor/mcp.json)
+{
+  "mcpServers": {
+    "voxys": {
+      "url": "https://connect.voxys.ai/mcp"
+    }
+  }
+}
+```
+</CodeGroup>
+
+The first connection opens a browser window: pick the account and the access (read, make changes, send messages to customers). For clients without OAuth, use a personal MCP token; see [MCP](/developers/mcp#personal-token-fallback).
+
+<Warning>
+Messages the agent sends reach real customers, and WhatsApp templates are charged to your wallet. The skill tells the agent to confirm the recipient and content before sending. Grant the **send** scope only to agents you trust.
+</Warning>
